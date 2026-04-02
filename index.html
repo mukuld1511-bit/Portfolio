@@ -52,8 +52,7 @@
       font-family: var(--font-display);
       line-height: 1.6;
       overflow-x: hidden;
-      -webkit-font-smoothing: antialiased;
-    ; transition: background 1.5s ease, color 0.5s ease; }
+      -webkit-font-smoothing: antialiased; transition: background 1.5s ease, color 0.5s ease; }
 
     /* ── Three.js Canvas ── */
     #three-bg {
@@ -85,11 +84,10 @@
     }
     .orb-1 {
       width: 500px; height: 500px;
-      background: radial-gradient(circle, var(--sun-1) 0%, var(--sun-2) 40%, rgba(255,214,10,0) 80%) 80%);
+      background: radial-gradient(circle, var(--sun-1) 0%, var(--sun-2) 40%, rgba(255,214,10,0) 80%);
       top: 10%; left: 50%; transform: translateX(-50%);
-      filter: blur(30px); animation: sunPulse 6s ease-in-out infinite; opacity: 0.9;
-    ; transition: background 1.5s ease; }
-    .orb-2 { width: 400px; height: 400px; background: var(--orb-2-bg); bottom: -10%; right: -10%; filter: blur(60px); ; transition: background 1.5s ease; }
+      filter: blur(30px); animation: sunPulse 6s ease-in-out infinite; opacity: 0.9; transition: background 1.5s ease; }
+    .orb-2 { width: 400px; height: 400px; background: var(--orb-2-bg); bottom: -10%; right: -10%; filter: blur(60px); transition: background 1.5s ease; }
     .orb-3 { width: 350px; height: 350px; background: rgba(255,255,255,0.3); top: 40%; left: -10%; filter: blur(50px); }
 
     @keyframes sunPulse {
@@ -914,6 +912,14 @@
         camera.updateProjectionMatrix();
         renderer.setSize(window.innerWidth, window.innerHeight);
       });
+
+      // Theme Switch Logic WebGL Hook
+      window.addEventListener('theme-changed', (e) => {
+        const dark = e.detail.isDark;
+        if(typeof sunMat !== 'undefined') gsap.to(sunMat.color, { r: dark ? 0.88 : 1, g: dark ? 0.91 : 0.84, b: dark ? 0.94 : 0, duration: 1.5 });
+        if(typeof particles !== 'undefined' && particles.material) gsap.to(particles.material.color, { r: dark ? 0.4 : 1, g: dark ? 0.7 : 1, b: dark ? 1 : 1, duration: 1.5 });
+      });
+    
     })();
 
     // ── Typing effect ──
@@ -1021,6 +1027,28 @@
       });
     }
     setActiveNav();
+  
+    // Global Theme Switch Logic
+    const themeToggle = document.getElementById('theme-toggle');
+    if (themeToggle) {
+      // Check stored preference
+      const currentTheme = localStorage.getItem('theme') || 'light';
+      if (currentTheme === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+          themeToggle.textContent = '☀️';
+          setTimeout(() => window.dispatchEvent(new CustomEvent('theme-changed', { detail: { isDark: true } })), 100);
+      }
+
+      themeToggle.addEventListener('click', (e) => {
+        e.preventDefault();
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        const newTheme = isDark ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', newTheme);
+        localStorage.setItem('theme', newTheme);
+        themeToggle.textContent = isDark ? '🌙' : '☀️';
+        window.dispatchEvent(new CustomEvent('theme-changed', { detail: { isDark: !isDark } }));
+      });
+    }
   </script>
 </body>
 </html>

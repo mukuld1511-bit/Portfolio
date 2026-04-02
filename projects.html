@@ -31,16 +31,16 @@
     }
     *, *::before, *::after { margin:0;padding:0;box-sizing:border-box; }
     html { scroll-behavior: smooth; }
-    body { background: linear-gradient(135deg, var(--bg-top) 0%, var(--bg-bot) 100%);color:var(--text);font-family:var(--font-display);line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased; ; transition: background 1.5s ease, color 0.5s ease; }
+    body { background: linear-gradient(135deg, var(--bg-top) 0%, var(--bg-bot) 100%);color:var(--text);font-family:var(--font-display);line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased; transition: background 1.5s ease, color 0.5s ease; }
 
     #three-bg { position:fixed;inset:0;z-index:0; }
     .scanlines { position:fixed;inset:0;z-index:1;pointer-events:none; }
     .orb { position:fixed;border-radius:50%;pointer-events:none;z-index:1; }
-    .orb-1 { width:500px;height:500px;background:radial-gradient(circle, var(--sun-1) 0%, var(--sun-2) 40%, rgba(255,214,10,0) 80%) 80%);top:10%;left:50%;transform:translateX(-50%);filter:blur(30px);animation:sunPulse 6s ease-in-out infinite;opacity:0.9; ; transition: background 1.5s ease; }
-    .orb-2 { width:400px;height:400px;background:var(--orb-2-bg);bottom:-10%;right:-10%;filter:blur(60px); ; transition: background 1.5s ease; }
+    .orb-1 { width:500px;height:500px;background:radial-gradient(circle, var(--sun-1) 0%, var(--sun-2) 40%, rgba(255,214,10,0) 80%);top:10%;left:50%;transform:translateX(-50%);filter:blur(30px);animation:sunPulse 6s ease-in-out infinite;opacity:0.9; transition: background 1.5s ease; }
+    .orb-2 { width:400px;height:400px;background:var(--orb-2-bg);bottom:-10%;right:-10%;filter:blur(60px); transition: background 1.5s ease; }
     @keyframes sunPulse { 0%,100%{filter:blur(30px) brightness(1);transform:translateX(-50%) scale(1);} 50%{filter:blur(45px) brightness(1.1);transform:translateX(-50%) scale(1.05);} }
 
-    nav { display:flex;justify-content:space-between;align-items:center;padding:24px 48px;position:fixed;top:0;left:0;right:0;z-index:100;background:var(--nav-bg);backdrop-filter:blur(20px) saturate(1.4);border-bottom:var(--border-glass);transition:all 0.4s cubic-bezier(0.16,1,0.3,1); ; transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1), background 1.5s ease; }
+    nav { display:flex;justify-content:space-between;align-items:center;padding:24px 48px;position:fixed;top:0;left:0;right:0;z-index:100;background:var(--nav-bg);backdrop-filter:blur(20px) saturate(1.4);border-bottom:var(--border-glass);transition:all 0.4s cubic-bezier(0.16,1,0.3,1); transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1), background 1.5s ease; }
     nav.scrolled { padding:16px 48px;background:var(--nav-bg-scrolled);box-shadow:0 4px 30px rgba(0,0,0,0.05);  }
     .logo { font-size:24px;font-weight:800;letter-spacing:6px;text-transform:uppercase;cursor:pointer;text-decoration:none; }
     .logo-text { background:linear-gradient(135deg,var(--primary),var(--secondary));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text; }
@@ -228,6 +228,14 @@
         camera.updateProjectionMatrix();
         renderer.setSize(window.innerWidth, window.innerHeight);
       });
+
+      // Theme Switch Logic WebGL Hook
+      window.addEventListener('theme-changed', (e) => {
+        const dark = e.detail.isDark;
+        if(typeof sunMat !== 'undefined') gsap.to(sunMat.color, { r: dark ? 0.88 : 1, g: dark ? 0.91 : 0.84, b: dark ? 0.94 : 0, duration: 1.5 });
+        if(typeof particles !== 'undefined' && particles.material) gsap.to(particles.material.color, { r: dark ? 0.4 : 1, g: dark ? 0.7 : 1, b: dark ? 1 : 1, duration: 1.5 });
+      });
+    
     })();
 
     // Projects data
@@ -295,6 +303,28 @@
       document.querySelectorAll('.nav-link').forEach(l => l.classList.toggle('active', l.getAttribute('href') === p));
     }
     setActiveNav();
+  
+    // Global Theme Switch Logic
+    const themeToggle = document.getElementById('theme-toggle');
+    if (themeToggle) {
+      // Check stored preference
+      const currentTheme = localStorage.getItem('theme') || 'light';
+      if (currentTheme === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+          themeToggle.textContent = '☀️';
+          setTimeout(() => window.dispatchEvent(new CustomEvent('theme-changed', { detail: { isDark: true } })), 100);
+      }
+
+      themeToggle.addEventListener('click', (e) => {
+        e.preventDefault();
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        const newTheme = isDark ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', newTheme);
+        localStorage.setItem('theme', newTheme);
+        themeToggle.textContent = isDark ? '🌙' : '☀️';
+        window.dispatchEvent(new CustomEvent('theme-changed', { detail: { isDark: !isDark } }));
+      });
+    }
   </script>
 </body>
 </html>

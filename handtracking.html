@@ -175,6 +175,7 @@
       <li><a href="skills.html" class="nav-link" data-page="skills">Skills</a></li>
       <li><a href="handtracking.html" class="nav-link active" data-page="handtracking">✋ Hand Track</a></li>
       <li><a href="contact.html" class="nav-cta" data-page="contact">Contact</a></li>
+      <li><a href="#" class="nav-link" id="theme-toggle" style="font-size: 16px; padding: 4px 10px;" title="Toggle Day/Night Mode">🌙</a></li>
     </ul>
   </nav>
 
@@ -896,6 +897,28 @@
 
     // Nav
     window.addEventListener('scroll', () => document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50));
+  
+    // Global Theme Switch Logic
+    const themeToggle = document.getElementById('theme-toggle');
+    if (themeToggle) {
+      // Check stored preference
+      const currentTheme = localStorage.getItem('theme') || 'light';
+      if (currentTheme === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+          themeToggle.textContent = '☀️';
+          setTimeout(() => window.dispatchEvent(new CustomEvent('theme-changed', { detail: { isDark: true } })), 100);
+      }
+
+      themeToggle.addEventListener('click', (e) => {
+        e.preventDefault();
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        const newTheme = isDark ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', newTheme);
+        localStorage.setItem('theme', newTheme);
+        themeToggle.textContent = isDark ? '🌙' : '☀️';
+        window.dispatchEvent(new CustomEvent('theme-changed', { detail: { isDark: !isDark } }));
+      });
+    }
   </script>
 </body>
 </html>
