@@ -12,21 +12,21 @@
 
   <style>
     :root {
-      --primary: #00ff88; --primary-dim: rgba(0,255,136,0.15); --secondary: #00d4ff; --accent: #ff006e;
-      --accent2: #a855f7; --accent3: #ffb703; --bg: #050816; --bg-card: rgba(12,15,30,0.6);
-      --text: #e4e8f1; --text-muted: #7a839b;
+      --primary: #E65C00; --primary-dim: rgba(230, 92, 0, 0.15); --secondary: #0077B6; --accent: #D90429;
+      --accent2: #6A040F; --accent3: #F48C06; --bg: #E8F1F8; --bg-card: rgba(255, 255, 255, 0.7);
+      --text: #0F172A; --text-muted: #334155;
       --font-display: 'Outfit', sans-serif; --font-mono: 'Space Mono', 'JetBrains Mono', monospace;
-      --border-glass: 1px solid rgba(255,255,255,0.06); --radius: 16px;
+      --border-glass: 1px solid rgba(255,255,255,0.7); --radius: 16px;
     }
     *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
     html{scroll-behavior:smooth}
-    body{background:var(--bg);color:var(--text);font-family:var(--font-display);line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+    body{background: linear-gradient(135deg, #A1C4FD 0%, #C2E9FB 100%);color:var(--text);font-family:var(--font-display);line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
 
     .scanlines{position:fixed;inset:0;z-index:1;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0,rgba(255,255,255,0.008) 1px,transparent 2px)}
 
     /* Nav */
-    nav{display:flex;justify-content:space-between;align-items:center;padding:20px 48px;position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(5,8,22,0.6);backdrop-filter:blur(20px) saturate(1.4);border-bottom:var(--border-glass);transition:all 0.4s cubic-bezier(0.16,1,0.3,1)}
-    nav.scrolled{padding:14px 48px;background:rgba(5,8,22,0.85);box-shadow:0 4px 30px rgba(0,0,0,0.3)}
+    nav{display:flex;justify-content:space-between;align-items:center;padding:24px 48px;position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(255,255,255,0.4);backdrop-filter:blur(20px) saturate(1.4);border-bottom:var(--border-glass);transition:all 0.4s cubic-bezier(0.16,1,0.3,1)}
+    nav.scrolled{padding:16px 48px;background:rgba(255,255,255,0.85);box-shadow:0 4px 30px rgba(0,0,0,0.05)}
     .logo{font-size:24px;font-weight:800;letter-spacing:6px;text-transform:uppercase;cursor:pointer;text-decoration:none}
     .logo-text{background:linear-gradient(135deg,var(--primary),var(--secondary));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
     .logo-dot{display:inline-block;width:8px;height:8px;background:var(--accent);border-radius:50%;margin-left:2px;animation:pulse 2s ease-in-out infinite;vertical-align:super}
@@ -67,7 +67,7 @@
     .hud-tr{top:20px;right:20px}
     .hud-br{bottom:20px;right:20px}
 
-    .hud-box{background:rgba(5,8,22,0.7);backdrop-filter:blur(10px);border:var(--border-glass);border-radius:10px;padding:12px 16px;font-family:var(--font-mono);font-size:11px}
+    .hud-box{background:rgba(255,255,255,0.7);backdrop-filter:blur(10px);border:var(--border-glass);border-radius:10px;padding:12px 16px;font-family:var(--font-mono);font-size:11px}
     .hud-label{color:var(--secondary);letter-spacing:2px;text-transform:uppercase;font-size:9px;margin-bottom:4px}
     .hud-value{color:var(--primary);font-size:16px;font-weight:700}
     .hud-value.large{font-size:24px}
@@ -112,7 +112,7 @@
     .gesture-item .g-desc{font-size:10px;color:var(--text-muted);font-family:var(--font-mono);letter-spacing:0.5px}
 
     /* Hand skeleton display */
-    .hand-skeleton{width:100%;aspect-ratio:1;background:rgba(5,8,22,0.5);border-radius:12px;border:var(--border-glass);position:relative;overflow:hidden}
+    .hand-skeleton{width:100%;aspect-ratio:1;background:rgba(255,255,255,0.5);border-radius:12px;border:var(--border-glass);position:relative;overflow:hidden}
     #skeletonCanvas{width:100%;height:100%}
 
     /* Finger indicators */
@@ -123,7 +123,7 @@
     .finger-dot .label{font-family:var(--font-mono);font-size:8px;color:var(--text-muted);letter-spacing:1px;text-transform:uppercase}
 
     /* Instructions overlay */
-    .instructions-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:20;background:rgba(5,8,22,0.85);backdrop-filter:blur(10px);transition:opacity 0.5s}
+    .instructions-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:20;background:rgba(255,255,255,0.85);backdrop-filter:blur(10px);transition:opacity 0.5s}
     .instructions-overlay.hidden{opacity:0;pointer-events:none}
     .instructions-inner{text-align:center;max-width:500px;padding:40px}
     .instructions-inner .big-icon{font-size:80px;margin-bottom:24px;display:block;animation:gestureFloat 3s ease-in-out infinite}
@@ -358,10 +358,10 @@
 
       renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-      renderer.setClearColor(0x050816, 1);
+      renderer.setClearColor(0xE8F1F8, 0);
 
       scene = new THREE.Scene();
-      scene.fog = new THREE.FogExp2(0x050816, 0.04);
+      scene.fog = new THREE.FogExp2(0xE8F1F8, 0.04);
 
       camera = new THREE.PerspectiveCamera(60, wrap.clientWidth / wrap.clientHeight, 0.1, 100);
       camera.position.set(0, 0, 8);

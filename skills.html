@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Mukul's Skills — Full Stack Development, WebGL, Three.js, AI/ML, and more. See my technical expertise and tools.">
+  <meta name="description" content="Mukul's Skills — Full Stack Engineering, XR Development, WebGL, and more. See my technical expertise and tools.">
   <title>Skills · MUKUL</title>
 
   <script src="https://unpkg.com/three@0.152.2/build/three.min.js"></script>
@@ -13,26 +13,26 @@
 
   <style>
     :root {
-      --primary: #00ff88; --primary-dim: rgba(0,255,136,0.15); --secondary: #00d4ff; --accent: #ff006e;
-      --accent2: #a855f7; --accent3: #ffb703; --bg: #050816; --bg-card: rgba(12,15,30,0.6);
-      --text: #e4e8f1; --text-muted: #7a839b;
+      --primary: #FF7700; --primary-dim: rgba(255, 119, 0, 0.15); --secondary: #00A6FB; --accent: #FF006E;
+      --accent2: #8338EC; --accent3: #FFBE0B; --bg: #E8F1F8; --bg-card: rgba(255, 255, 255, 0.65);
+      --text: #0F172A; --text-muted: #334155;
       --font-display: 'Outfit', sans-serif; --font-mono: 'Space Mono', 'JetBrains Mono', monospace;
-      --border-glass: 1px solid rgba(255,255,255,0.06); --radius: 16px;
+      --border-glass: 1px solid rgba(255,255,255,0.7); --radius: 16px;
     }
     *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
     html{scroll-behavior:smooth}
-    body{background:var(--bg);color:var(--text);font-family:var(--font-display);line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+    body{background: linear-gradient(135deg, #A1C4FD 0%, #C2E9FB 100%);color:var(--text);font-family:var(--font-display);line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
 
     #three-bg{position:fixed;inset:0;z-index:0}
-    .scanlines{position:fixed;inset:0;z-index:1;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0,rgba(255,255,255,0.008) 1px,transparent 2px)}
-    .orb{position:fixed;border-radius:50%;filter:blur(80px);pointer-events:none;z-index:1;animation:orbFloat 20s ease-in-out infinite}
-    .orb-1{width:500px;height:500px;background:rgba(168,85,247,0.06);top:20%;left:-10%}
-    .orb-2{width:400px;height:400px;background:rgba(0,255,136,0.04);bottom:-10%;right:10%;animation-delay:-8s}
-    @keyframes orbFloat{0%,100%{transform:translate(0,0) scale(1)}25%{transform:translate(30px,-40px) scale(1.05)}50%{transform:translate(-20px,20px) scale(0.95)}75%{transform:translate(40px,30px) scale(1.02)}}
+    .scanlines{position:fixed;inset:0;z-index:1;pointer-events:none}
+    .orb{position:fixed;border-radius:50%;pointer-events:none;z-index:1}
+    .orb-1{width:500px;height:500px;background:radial-gradient(circle, #FFFBEB 0%, #FFD60A 40%, rgba(255,214,10,0) 80%);top:10%;left:50%;transform:translateX(-50%);filter:blur(30px);animation:sunPulse 6s ease-in-out infinite;opacity:0.9}
+    .orb-2{width:400px;height:400px;background:rgba(255,255,255,0.4);bottom:-10%;right:-10%;filter:blur(60px)}
+    @keyframes sunPulse{0%,100%{filter:blur(30px) brightness(1);transform:translateX(-50%) scale(1);}50%{filter:blur(45px) brightness(1.1);transform:translateX(-50%) scale(1.05);}}
 
     /* Nav */
-    nav{display:flex;justify-content:space-between;align-items:center;padding:20px 48px;position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(5,8,22,0.6);backdrop-filter:blur(20px) saturate(1.4);border-bottom:var(--border-glass);transition:all 0.4s cubic-bezier(0.16,1,0.3,1)}
-    nav.scrolled{padding:14px 48px;background:rgba(5,8,22,0.85);box-shadow:0 4px 30px rgba(0,0,0,0.3)}
+    nav{display:flex;justify-content:space-between;align-items:center;padding:24px 48px;position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(255,255,255,0.4);backdrop-filter:blur(20px) saturate(1.4);border-bottom:var(--border-glass);transition:all 0.4s cubic-bezier(0.16,1,0.3,1)}
+    nav.scrolled{padding:16px 48px;background:rgba(255,255,255,0.85);box-shadow:0 4px 30px rgba(0,0,0,0.05)}
     .logo{font-size:24px;font-weight:800;letter-spacing:6px;text-transform:uppercase;cursor:pointer;text-decoration:none}
     .logo-text{background:linear-gradient(135deg,var(--primary),var(--secondary));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
     .logo-dot{display:inline-block;width:8px;height:8px;background:var(--accent);border-radius:50%;margin-left:2px;animation:pulse 2s ease-in-out infinite;vertical-align:super}
@@ -254,65 +254,27 @@
         <h2 class="section-title reveal">Tools & <span class="highlight">Technologies</span></h2>
         <div class="tools-grid">
           <div class="tool-card reveal"><span class="tool-icon">⚛️</span><div class="tool-name">React</div><div class="tool-desc">UI Library</div></div>
+          <div class="tool-card reveal"><span class="tool-icon">▶️</span><div class="tool-name">Next.js</div><div class="tool-desc">Framework</div></div>
           <div class="tool-card reveal"><span class="tool-icon">🔺</span><div class="tool-name">Three.js</div><div class="tool-desc">3D Graphics</div></div>
           <div class="tool-card reveal"><span class="tool-icon">🟢</span><div class="tool-name">Node.js</div><div class="tool-desc">Runtime</div></div>
           <div class="tool-card reveal"><span class="tool-icon">🐍</span><div class="tool-name">Python</div><div class="tool-desc">AI / Backend</div></div>
-          <div class="tool-card reveal"><span class="tool-icon">🍃</span><div class="tool-name">MongoDB</div><div class="tool-desc">Database</div></div>
-          <div class="tool-card reveal"><span class="tool-icon">🐳</span><div class="tool-name">Docker</div><div class="tool-desc">Containers</div></div>
-          <div class="tool-card reveal"><span class="tool-icon">🎨</span><div class="tool-name">Figma</div><div class="tool-desc">Design</div></div>
-          <div class="tool-card reveal"><span class="tool-icon">🔧</span><div class="tool-name">VS Code</div><div class="tool-desc">IDE</div></div>
-          <div class="tool-card reveal"><span class="tool-icon">✋</span><div class="tool-name">MediaPipe</div><div class="tool-desc">Hand Track</div></div>
+          <div class="tool-card reveal"><span class="tool-icon">🎮</span><div class="tool-name">Unity</div><div class="tool-desc">AR / XR Engine</div></div>
           <div class="tool-card reveal"><span class="tool-icon">🧠</span><div class="tool-name">TensorFlow</div><div class="tool-desc">ML Framework</div></div>
-          <div class="tool-card reveal"><span class="tool-icon">⚡</span><div class="tool-name">Vite</div><div class="tool-desc">Build Tool</div></div>
+          <div class="tool-card reveal"><span class="tool-icon">✋</span><div class="tool-name">MediaPipe</div><div class="tool-desc">Hand Track</div></div>
+          <div class="tool-card reveal"><span class="tool-icon">🐳</span><div class="tool-name">Docker</div><div class="tool-desc">Containers</div></div>
+          <div class="tool-card reveal"><span class="tool-icon">☁️</span><div class="tool-name">AWS</div><div class="tool-desc">Cloud</div></div>
+          <div class="tool-card reveal"><span class="tool-icon">🔧</span><div class="tool-name">Git</div><div class="tool-desc">Version Control</div></div>
           <div class="tool-card reveal"><span class="tool-icon">🌊</span><div class="tool-name">GSAP</div><div class="tool-desc">Animation</div></div>
         </div>
       </section>
 
-      <!-- Certifications -->
-      <section class="certs-section">
-        <span class="section-label reveal">Credentials</span>
-        <h2 class="section-title reveal">Certifications & <span class="highlight">Achievements</span></h2>
-        <div class="certs-grid">
-          <div class="cert-card reveal">
-            <div class="cert-icon">🏆</div>
-            <div class="cert-info">
-              <h4>AWS Certified Cloud Practitioner</h4>
-              <p>Amazon Web Services cloud fundamentals certification.</p>
-              <div class="cert-date">2023</div>
-            </div>
-          </div>
-          <div class="cert-card reveal">
-            <div class="cert-icon">🎓</div>
-            <div class="cert-info">
-              <h4>Google Professional Cloud Developer</h4>
-              <p>GCP cloud-native application development certification.</p>
-              <div class="cert-date">2023</div>
-            </div>
-          </div>
-          <div class="cert-card reveal">
-            <div class="cert-icon">🧠</div>
-            <div class="cert-info">
-              <h4>TensorFlow Developer Certificate</h4>
-              <p>Machine learning and deep learning with TensorFlow.</p>
-              <div class="cert-date">2022</div>
-            </div>
-          </div>
-          <div class="cert-card reveal">
-            <div class="cert-icon">🏅</div>
-            <div class="cert-info">
-              <h4>Meta Front-End Developer</h4>
-              <p>Professional certificate in frontend development.</p>
-              <div class="cert-date">2022</div>
-            </div>
-          </div>
-        </div>
-      </section>
+
     </div>
   </div>
 
   <footer>
     <div class="footer-inner">
-      <div class="footer-left">© 2024 Mukul · Crafted with code & creativity</div>
+      <div class="footer-left">© 2026 Mukul · Crafted with code & creativity</div>
       <div class="footer-links">
         <a href="https://github.com" target="_blank">GitHub</a>
         <a href="https://linkedin.com" target="_blank">LinkedIn</a>
@@ -335,45 +297,30 @@
       camera.position.z = 8;
 
       // DNA helix particles
-      const helixCount = 200;
-      const helixPositions = new Float32Array(helixCount * 3);
-      const helixColors = new Float32Array(helixCount * 3);
-
-      for (let i = 0; i < helixCount; i++) {
-        const t = (i / helixCount) * Math.PI * 8;
-        const strand = i % 2 === 0 ? 1 : -1;
-        helixPositions[i * 3] = Math.cos(t) * 2 * strand;
-        helixPositions[i * 3 + 1] = (i / helixCount) * 16 - 8;
-        helixPositions[i * 3 + 2] = Math.sin(t) * 2 * strand;
-        helixColors[i * 3] = strand > 0 ? 0 : 0.66;
-        helixColors[i * 3 + 1] = strand > 0 ? 1 : 0.33;
-        helixColors[i * 3 + 2] = strand > 0 ? 0.53 : 0.97;
+      const sunGeo = new THREE.IcosahedronGeometry(1.5, 4);
+      const sunMat = new THREE.MeshBasicMaterial({ color: 0xFFD700, wireframe: true, transparent: true, opacity: 0.15 });
+      const sun = new THREE.Mesh(sunGeo, sunMat);
+      scene.add(sun);
+      
+      const particleCount = 1000;
+      const pos = new Float32Array(particleCount * 3);
+      for (let i = 0; i < particleCount; i++) {
+        pos[i*3] = (Math.random() - 0.5) * 30;
+        pos[i*3+1] = (Math.random() - 0.5) * 30;
+        pos[i*3+2] = (Math.random() - 0.5) * 30;
       }
-
-      const helixGeo = new THREE.BufferGeometry();
-      helixGeo.setAttribute('position', new THREE.BufferAttribute(helixPositions, 3));
-      helixGeo.setAttribute('color', new THREE.BufferAttribute(helixColors, 3));
-      const helixMat = new THREE.PointsMaterial({ size: 0.08, vertexColors: true, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending });
-      const helix = new THREE.Points(helixGeo, helixMat);
-      scene.add(helix);
-
-      // Background stars
-      const starCount = 1500;
-      const starPos = new Float32Array(starCount * 3);
-      for (let i = 0; i < starCount; i++) {
-        starPos[i*3] = (Math.random()-0.5)*30;
-        starPos[i*3+1] = (Math.random()-0.5)*30;
-        starPos[i*3+2] = (Math.random()-0.5)*30;
-      }
-      const starGeo = new THREE.BufferGeometry();
-      starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
-      scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ size: 0.015, color: 0x00d4ff, transparent: true, opacity: 0.3, blending: THREE.AdditiveBlending })));
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      const particles = new THREE.Points(geo, new THREE.PointsMaterial({ size: 0.04, color: 0xffffff, transparent: true, opacity: 0.5, blending: THREE.NormalBlending }));
+      scene.add(particles);
 
       function animate() {
         requestAnimationFrame(animate);
         const t = performance.now() * 0.001;
-        helix.rotation.y = t * 0.15;
-        helix.position.y = Math.sin(t * 0.3) * 0.5;
+        sun.rotation.x = t * 0.1;
+        sun.rotation.y = t * 0.15;
+        particles.rotation.y = t * 0.03;
+        particles.position.y = Math.sin(t * 0.2) * 0.5;
         renderer.render(scene, camera);
       }
       animate();

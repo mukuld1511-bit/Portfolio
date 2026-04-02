@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Mukul's Projects — Explore my portfolio of full-stack web apps, AI solutions, creative designs, and interactive experiences.">
+  <meta name="description" content="Mukul's Projects — Explore my portfolio of XR ecosystems, Augmented Reality systems, and full-stack platforms.">
   <title>Projects · MUKUL</title>
 
   <script src="https://unpkg.com/three@0.152.2/build/three.min.js"></script>
@@ -13,24 +13,24 @@
 
   <style>
     :root {
-      --primary: #00ff88; --primary-dim: rgba(0,255,136,0.15); --secondary: #00d4ff; --accent: #ff006e;
-      --accent2: #a855f7; --accent3: #ffb703; --bg: #050816; --bg-card: rgba(12,15,30,0.6);
-      --text: #e4e8f1; --text-muted: #7a839b; --font-display: 'Outfit', sans-serif;
-      --font-mono: 'Space Mono', 'JetBrains Mono', monospace; --border-glass: 1px solid rgba(255,255,255,0.06); --radius: 16px;
+      --primary: #FF7700; --primary-dim: rgba(255, 119, 0, 0.15); --secondary: #00A6FB; --accent: #FF006E;
+      --accent2: #8338EC; --accent3: #FFBE0B; --bg: #E8F1F8; --bg-card: rgba(255, 255, 255, 0.65);
+      --text: #0F172A; --text-muted: #334155; --font-display: 'Outfit', sans-serif;
+      --font-mono: 'Space Mono', 'JetBrains Mono', monospace; --border-glass: 1px solid rgba(255, 255, 255, 0.7); --radius: 16px;
     }
     *, *::before, *::after { margin:0;padding:0;box-sizing:border-box; }
     html { scroll-behavior: smooth; }
-    body { background:var(--bg);color:var(--text);font-family:var(--font-display);line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased; }
+    body { background: linear-gradient(135deg, #A1C4FD 0%, #C2E9FB 100%);color:var(--text);font-family:var(--font-display);line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased; }
 
     #three-bg { position:fixed;inset:0;z-index:0; }
-    .scanlines { position:fixed;inset:0;z-index:1;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0,rgba(255,255,255,0.008) 1px,transparent 2px); }
-    .orb { position:fixed;border-radius:50%;filter:blur(80px);pointer-events:none;z-index:1;animation:orbFloat 20s ease-in-out infinite; }
-    .orb-1 { width:500px;height:500px;background:rgba(0,212,255,0.05);top:-10%;right:-10%; }
-    .orb-2 { width:400px;height:400px;background:rgba(168,85,247,0.04);bottom:10%;left:-5%;animation-delay:-10s; }
-    @keyframes orbFloat { 0%,100%{transform:translate(0,0) scale(1)} 25%{transform:translate(30px,-40px) scale(1.05)} 50%{transform:translate(-20px,20px) scale(0.95)} 75%{transform:translate(40px,30px) scale(1.02)} }
+    .scanlines { position:fixed;inset:0;z-index:1;pointer-events:none; }
+    .orb { position:fixed;border-radius:50%;pointer-events:none;z-index:1; }
+    .orb-1 { width:500px;height:500px;background:radial-gradient(circle, #FFFBEB 0%, #FFD60A 40%, rgba(255,214,10,0) 80%);top:10%;left:50%;transform:translateX(-50%);filter:blur(30px);animation:sunPulse 6s ease-in-out infinite;opacity:0.9; }
+    .orb-2 { width:400px;height:400px;background:rgba(255,255,255,0.4);bottom:-10%;right:-10%;filter:blur(60px); }
+    @keyframes sunPulse { 0%,100%{filter:blur(30px) brightness(1);transform:translateX(-50%) scale(1);} 50%{filter:blur(45px) brightness(1.1);transform:translateX(-50%) scale(1.05);} }
 
-    nav { display:flex;justify-content:space-between;align-items:center;padding:20px 48px;position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(5,8,22,0.6);backdrop-filter:blur(20px) saturate(1.4);border-bottom:var(--border-glass);transition:all 0.4s cubic-bezier(0.16,1,0.3,1); }
-    nav.scrolled { padding:14px 48px;background:rgba(5,8,22,0.85);box-shadow:0 4px 30px rgba(0,0,0,0.3); }
+    nav { display:flex;justify-content:space-between;align-items:center;padding:24px 48px;position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(255,255,255,0.4);backdrop-filter:blur(20px) saturate(1.4);border-bottom:var(--border-glass);transition:all 0.4s cubic-bezier(0.16,1,0.3,1); }
+    nav.scrolled { padding:16px 48px;background:rgba(255,255,255,0.85);box-shadow:0 4px 30px rgba(0,0,0,0.05); }
     .logo { font-size:24px;font-weight:800;letter-spacing:6px;text-transform:uppercase;cursor:pointer;text-decoration:none; }
     .logo-text { background:linear-gradient(135deg,var(--primary),var(--secondary));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text; }
     .logo-dot { display:inline-block;width:8px;height:8px;background:var(--accent);border-radius:50%;margin-left:2px;animation:pulse 2s ease-in-out infinite;vertical-align:super; }
@@ -128,16 +128,16 @@
       <div class="page-header">
         <span class="section-label">Explore My Work</span>
         <h1>My <span class="highlight">Projects</span></h1>
-        <p class="subtitle">A curated collection of my best work — from interactive 3D experiences to full-stack applications.</p>
+        <p class="subtitle">A curated collection of XR ecosystems, AR experiences, and full-stack platforms.</p>
       </div>
 
       <div class="filter-bar" id="filterBar">
         <button class="filter-btn active" data-filter="all">All Projects</button>
-        <button class="filter-btn" data-filter="web">Web Apps</button>
-        <button class="filter-btn" data-filter="mobile">Mobile</button>
-        <button class="filter-btn" data-filter="ai">AI / ML</button>
-        <button class="filter-btn" data-filter="design">Design</button>
-        <button class="filter-btn" data-filter="3d">3D / WebGL</button>
+        <button class="filter-btn" data-filter="platform">Platforms</button>
+        <button class="filter-btn" data-filter="ai-ar">AI / AR</button>
+        <button class="filter-btn" data-filter="3d">3D / Simulation</button>
+        <button class="filter-btn" data-filter="ar">AR</button>
+        <button class="filter-btn" data-filter="cv">Computer Vision</button>
       </div>
 
       <div class="projects-grid" id="projectsGrid"></div>
@@ -146,7 +146,7 @@
 
   <footer>
     <div class="footer-inner">
-      <div class="footer-left">© 2024 Mukul · Crafted with code & creativity</div>
+      <div class="footer-left">© 2026 Mukul · Crafted with code & creativity</div>
       <div class="footer-links">
         <a href="https://github.com" target="_blank">GitHub</a>
         <a href="https://linkedin.com" target="_blank">LinkedIn</a>
@@ -167,31 +167,32 @@
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
       camera.position.set(0, 2, 6);
-      camera.lookAt(0, 0, 0);
+      camera.position.z = 5;
 
-      const count = 1500;
-      const pos = new Float32Array(count * 3);
-      for (let i = 0; i < count; i++) {
+      const sunGeo = new THREE.IcosahedronGeometry(1.5, 4);
+      const sunMat = new THREE.MeshBasicMaterial({ color: 0xFFD700, wireframe: true, transparent: true, opacity: 0.15 });
+      const sun = new THREE.Mesh(sunGeo, sunMat);
+      scene.add(sun);
+      
+      const particleCount = 1000;
+      const pos = new Float32Array(particleCount * 3);
+      for (let i = 0; i < particleCount; i++) {
         pos[i*3] = (Math.random() - 0.5) * 30;
         pos[i*3+1] = (Math.random() - 0.5) * 30;
         pos[i*3+2] = (Math.random() - 0.5) * 30;
       }
       const geo = new THREE.BufferGeometry();
       geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-      scene.add(new THREE.Points(geo, new THREE.PointsMaterial({ size: 0.02, color: 0x00d4ff, transparent: true, opacity: 0.3, blending: THREE.AdditiveBlending })));
-
-      // Grid
-      const gridGeo = new THREE.PlaneGeometry(30, 30, 30, 30);
-      const gridMat = new THREE.MeshBasicMaterial({ color: 0x00ff88, wireframe: true, transparent: true, opacity: 0.02 });
-      const grid = new THREE.Mesh(gridGeo, gridMat);
-      grid.rotation.x = -Math.PI / 2;
-      grid.position.y = -3;
-      scene.add(grid);
+      const particles = new THREE.Points(geo, new THREE.PointsMaterial({ size: 0.04, color: 0xffffff, transparent: true, opacity: 0.5, blending: THREE.NormalBlending }));
+      scene.add(particles);
 
       function animate() {
         requestAnimationFrame(animate);
-        const t = performance.now() * 0.0005;
-        camera.position.x = Math.sin(t) * 0.5;
+        const t = performance.now() * 0.001;
+        sun.rotation.x = t * 0.1;
+        sun.rotation.y = t * 0.15;
+        particles.rotation.y = t * 0.03;
+        particles.position.y = Math.sin(t * 0.2) * 0.5;
         renderer.render(scene, camera);
       }
       animate();
@@ -205,15 +206,14 @@
 
     // Projects data
     const projects = [
-      { id: 1, title: "Interactive 3D Portfolio", description: "A stunning 3D portfolio with gesture and mouse controls, featuring real-time particle animations using Three.js and GSAP.", category: "3d", tags: ["Three.js", "WebGL", "GSAP"], icon: "🌐", gradient: "rgba(0,255,136,0.1), rgba(168,85,247,0.1)" },
-      { id: 2, title: "E-Commerce Platform", description: "Full-stack e-commerce solution with real-time inventory, Stripe payment integration, and responsive dark-theme UI.", category: "web", tags: ["React", "Node.js", "MongoDB", "Stripe"], icon: "🛒", gradient: "rgba(0,212,255,0.1), rgba(255,0,110,0.1)" },
-      { id: 3, title: "AI Chat Application", description: "Real-time messaging app with AI integration, WebSocket support, and beautiful cinematic dark UI.", category: "ai", tags: ["Python", "FastAPI", "Socket.io", "React"], icon: "🤖", gradient: "rgba(255,183,3,0.1), rgba(0,255,136,0.1)" },
-      { id: 4, title: "Mobile Fitness App", description: "Cross-platform fitness tracker with real-time workout tracking, social features, and health analytics.", category: "mobile", tags: ["React Native", "Firebase", "Redux"], icon: "💪", gradient: "rgba(255,0,110,0.1), rgba(0,212,255,0.1)" },
-      { id: 5, title: "Design System", description: "Comprehensive design system and component library ensuring consistent UI across all products.", category: "design", tags: ["Figma", "Storybook", "React", "CSS"], icon: "🎨", gradient: "rgba(168,85,247,0.1), rgba(255,183,3,0.1)" },
-      { id: 6, title: "Data Dashboard", description: "Interactive analytics dashboard for real-time data visualization with D3.js and advanced charting.", category: "web", tags: ["D3.js", "React", "Node.js", "PostgreSQL"], icon: "📊", gradient: "rgba(0,255,136,0.1), rgba(0,212,255,0.1)" },
-      { id: 7, title: "ML Pipeline", description: "End-to-end machine learning pipeline for predictive analytics with model deployment and monitoring.", category: "ai", tags: ["Python", "TensorFlow", "FastAPI", "Docker"], icon: "🧠", gradient: "rgba(168,85,247,0.1), rgba(0,255,136,0.1)" },
-      { id: 8, title: "Hand Tracking Interface", description: "WebGL-powered hand tracking interface using MediaPipe for gesture-controlled navigation.", category: "3d", tags: ["MediaPipe", "Three.js", "WebGL", "GSAP"], icon: "✋", gradient: "rgba(0,212,255,0.1), rgba(168,85,247,0.1)" },
-      { id: 9, title: "Brand Identity Design", description: "Complete brand identity including logo design, color palette, typography, and visual guidelines.", category: "design", tags: ["Figma", "Branding", "UI/UX"], icon: "✨", gradient: "rgba(255,183,3,0.1), rgba(255,0,110,0.1)" },
+      { id: 1, title: "SYNTHÉ — AI-Powered XR Creation Ecosystem", description: "Full-stack XR ecosystem with marketplace, WebXR viewer, AI learning hub, and execution pipeline. A complete platform for creating and consuming XR experiences.", category: "platform", tags: ["Next.js", "TypeScript", "Firebase", "Gemini AI", "WebXR"], icon: "🚀", gradient: "rgba(0,255,136,0.1), rgba(168,85,247,0.1)", link: "https://synthe-nu.vercel.app" },
+      { id: 2, title: "AR Engine Visualization System with RAG AI", description: "Augmented Reality system with an AI assistant powered by RAG for real-time explanations of complex engine components and mechanisms.", category: "ai-ar", tags: ["Unity", "Computer Vision", "RAG", "AI", "AR"], icon: "🔬", gradient: "rgba(0,212,255,0.1), rgba(255,0,110,0.1)" },
+      { id: 3, title: "AR Smart Nutrition Scanner", description: "CNN-based system for detecting food items and providing real-time nutritional information through augmented reality overlays.", category: "ai-ar", tags: ["TensorFlow", "CNN", "AR", "Python", "Computer Vision"], icon: "🍎", gradient: "rgba(255,183,3,0.1), rgba(0,255,136,0.1)" },
+      { id: 4, title: "CMR Industrial Refinery Simulation", description: "Detailed 3D simulation of industrial refinery processes, providing interactive visualization of complex machinery and workflows.", category: "3d", tags: ["Unity", "3D Modeling", "Simulation", "C#"], icon: "🏭", gradient: "rgba(168,85,247,0.1), rgba(0,212,255,0.1)" },
+      { id: 5, title: "AR Monument Explorer", description: "Augmented reality experience that brings historical monuments to life with interactive 3D overlays, educational content, and spatial navigation.", category: "ar", tags: ["Unity", "AR Foundation", "3D", "Education"], icon: "🏛️", gradient: "rgba(255,0,110,0.1), rgba(255,183,3,0.1)" },
+      { id: 6, title: "Hand Tracking System", description: "WebGL-powered hand tracking interface using MediaPipe for gesture-controlled navigation and spatial interaction in 3D environments.", category: "cv", tags: ["MediaPipe", "Three.js", "WebGL", "Computer Vision"], icon: "✋", gradient: "rgba(0,255,136,0.1), rgba(0,212,255,0.1)" },
+      { id: 7, title: "AR Machine Lab + Chatbot", description: "Interactive AR laboratory for exploring machine components with an integrated AI chatbot that answers questions about mechanical systems.", category: "ai-ar", tags: ["Unity", "AR", "AI Chatbot", "NLP"], icon: "⚙️", gradient: "rgba(0,212,255,0.1), rgba(168,85,247,0.1)" },
+      { id: 8, title: "AR Shapes Learning", description: "Educational AR application that teaches geometric shapes and spatial reasoning through interactive 3D models and gamified learning.", category: "ar", tags: ["Unity", "AR", "Education", "3D"], icon: "🔷", gradient: "rgba(255,183,3,0.1), rgba(255,0,110,0.1)" },
     ];
 
     const grid = document.getElementById('projectsGrid');
@@ -234,7 +234,7 @@
             <div class="tags">${p.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
           </div>
           <div class="project-footer">
-            <a href="#" class="project-link">View Project →</a>
+            ${p.link ? `<a href="${p.link}" target="_blank" class="project-link">View Live →</a>` : `<a href="#" class="project-link">View Details →</a>`}
           </div>
         </div>
       `).join('');

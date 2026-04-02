@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="About Mukul — Full Stack Developer & Creative Technologist. Learn about my journey, skills, and passion for building digital experiences.">
+  <meta name="description" content="About Mukul — Creative Developer & XR Engineer. Learn about my journey from AR development to building scalable platforms and spatial computing experiences.">
   <title>About · MUKUL</title>
 
   <script src="https://unpkg.com/three@0.152.2/build/three.min.js"></script>
@@ -13,25 +13,25 @@
 
   <style>
     :root {
-      --primary: #00ff88;
-      --primary-dim: rgba(0,255,136,0.15);
-      --secondary: #00d4ff;
-      --accent: #ff006e;
-      --accent2: #a855f7;
-      --bg: #050816;
-      --bg-card: rgba(12,15,30,0.6);
-      --text: #e4e8f1;
-      --text-muted: #7a839b;
+      --primary: #FF7700;
+      --primary-dim: rgba(255, 119, 0, 0.15);
+      --secondary: #00A6FB;
+      --accent: #FF006E;
+      --accent2: #8338EC;
+      --bg: #E8F1F8;
+      --bg-card: rgba(255, 255, 255, 0.65);
+      --text: #0F172A;
+      --text-muted: #334155;
       --font-display: 'Outfit', sans-serif;
       --font-mono: 'Space Mono', 'JetBrains Mono', monospace;
-      --border-glass: 1px solid rgba(255,255,255,0.06);
+      --border-glass: 1px solid rgba(255,255,255,0.7);
       --radius: 16px;
     }
 
     *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
     html { scroll-behavior: smooth; }
     body {
-      background: var(--bg);
+      background: linear-gradient(135deg, #A1C4FD 0%, #C2E9FB 100%);
       color: var(--text);
       font-family: var(--font-display);
       line-height: 1.6;
@@ -40,15 +40,15 @@
     }
 
     #three-bg { position: fixed; inset: 0; z-index: 0; }
-    .scanlines { position: fixed; inset: 0; z-index: 1; pointer-events: none; background: repeating-linear-gradient(0deg, transparent 0, rgba(255,255,255,0.008) 1px, transparent 2px); }
+    .scanlines { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
 
-    .orb { position: fixed; border-radius: 50%; filter: blur(80px); pointer-events: none; z-index: 1; animation: orbFloat 20s ease-in-out infinite; }
-    .orb-1 { width: 500px; height: 500px; background: rgba(0,255,136,0.06); top: -10%; left: -10%; }
-    .orb-2 { width: 400px; height: 400px; background: rgba(168,85,247,0.05); bottom: -10%; right: -10%; animation-delay: -7s; }
-    @keyframes orbFloat { 0%,100%{transform:translate(0,0) scale(1)} 25%{transform:translate(30px,-40px) scale(1.05)} 50%{transform:translate(-20px,20px) scale(0.95)} 75%{transform:translate(40px,30px) scale(1.02)} }
+    .orb { position: fixed; border-radius: 50%; pointer-events: none; z-index: 1; }
+    .orb-1 { width: 500px; height: 500px; background: radial-gradient(circle, #FFFBEB 0%, #FFD60A 40%, rgba(255,214,10,0) 80%); top: 10%; left: 50%; transform: translateX(-50%); filter: blur(30px); opacity: 0.9; animation: sunPulse 6s ease-in-out infinite; }
+    .orb-2 { width: 400px; height: 400px; background: rgba(255,255,255,0.4); bottom: -10%; right: -10%; filter: blur(60px); }
+    @keyframes sunPulse { 0%,100%{filter:blur(30px) brightness(1);transform:translateX(-50%) scale(1);} 50%{filter:blur(45px) brightness(1.1);transform:translateX(-50%) scale(1.05);} }
 
-    nav { display: flex; justify-content: space-between; align-items: center; padding: 20px 48px; position: fixed; top: 0; left: 0; right: 0; z-index: 100; background: rgba(5,8,22,0.6); backdrop-filter: blur(20px) saturate(1.4); border-bottom: var(--border-glass); transition: all 0.4s cubic-bezier(0.16,1,0.3,1); }
-    nav.scrolled { padding: 14px 48px; background: rgba(5,8,22,0.85); box-shadow: 0 4px 30px rgba(0,0,0,0.3); }
+    nav { display: flex; justify-content: space-between; align-items: center; padding: 24px 48px; position: fixed; top: 0; left: 0; right: 0; z-index: 100; background: rgba(255,255,255,0.4); backdrop-filter: blur(20px) saturate(1.4); border-bottom: var(--border-glass); transition: all 0.4s cubic-bezier(0.16,1,0.3,1); }
+    nav.scrolled { padding: 16px 48px; background: rgba(255,255,255,0.85); box-shadow: 0 4px 30px rgba(0,0,0,0.05); }
 
     .logo { font-size: 24px; font-weight: 800; letter-spacing: 6px; text-transform: uppercase; cursor: pointer; text-decoration: none; }
     .logo-text { background: linear-gradient(135deg, var(--primary), var(--secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
@@ -166,24 +166,25 @@
       <div class="page-header reveal">
         <span class="section-label">Get To Know Me</span>
         <h1>About <span class="highlight">Mukul</span></h1>
-        <p class="subtitle">Creative technologist passionate about building immersive digital experiences that push the boundaries of the web.</p>
+        <p class="subtitle">Creative Developer & XR Engineer crafting tools and immersive experiences that merge the digital and physical worlds.</p>
       </div>
 
       <div class="about-grid">
         <div class="about-text">
-          <p class="reveal">I'm a passionate <strong>full-stack developer</strong> and <strong>creative technologist</strong> based in India. With a strong foundation in web development, I specialize in building interactive, user-centric applications that combine beautiful design with powerful functionality.</p>
-          <p class="reveal">My journey started with a curiosity about how things work on the web. Over the years, I've honed my skills in modern frameworks, cloud technologies, and cutting-edge web standards like <strong>WebGL</strong>, <strong>Three.js</strong>, and <strong>hand tracking</strong>. But what truly drives me is creating experiences that delight users and solve real problems.</p>
-          <p class="reveal">When I'm not coding, you'll find me exploring new design trends, contributing to open-source projects, or experimenting with technologies like <strong>MediaPipe</strong> and <strong>TensorFlow.js</strong> that push the boundaries of what's possible on the web.</p>
+          <p class="reveal">I started my journey in <strong>2025</strong> as an <strong>Augmented Reality developer</strong>, building immersive systems that blend digital content with the physical world. From the very beginning, I was fascinated by the intersection of technology and human perception.</p>
+          <p class="reveal">Since then, I've expanded into <strong>AI</strong>, <strong>computer vision</strong>, and <strong>full-stack development</strong>, creating intelligent systems that go beyond visualization to deliver real-world functionality and interaction. My work spans from CNN-based detection systems to RAG-powered AI assistants.</p>
+          <p class="reveal">Today, I focus on developing <strong>end-to-end XR ecosystems</strong> combining AR, machine learning, and scalable architectures. Whether it's building platforms like <strong>SYNTHÉ</strong> or crafting spatial computing experiences, I'm driven by the goal of engineering reality.</p>
 
           <div class="skills-preview reveal">
             <div class="skill-pill">React</div>
+            <div class="skill-pill">Next.js</div>
+            <div class="skill-pill">TypeScript</div>
             <div class="skill-pill">Three.js</div>
             <div class="skill-pill">Node.js</div>
             <div class="skill-pill">Python</div>
-            <div class="skill-pill">WebGL</div>
-            <div class="skill-pill">TypeScript</div>
-            <div class="skill-pill">MongoDB</div>
             <div class="skill-pill">TensorFlow</div>
+            <div class="skill-pill">Computer Vision</div>
+            <div class="skill-pill">Unity</div>
           </div>
         </div>
 
@@ -197,24 +198,7 @@
         </div>
       </div>
 
-      <div class="stats-row">
-        <div class="stat-card reveal">
-          <div class="stat-number" data-count="5">0+</div>
-          <div class="stat-label">Years Exp.</div>
-        </div>
-        <div class="stat-card reveal">
-          <div class="stat-number" data-count="50">0+</div>
-          <div class="stat-label">Projects</div>
-        </div>
-        <div class="stat-card reveal">
-          <div class="stat-number" data-count="30">0+</div>
-          <div class="stat-label">Clients</div>
-        </div>
-        <div class="stat-card reveal">
-          <div class="stat-number" data-count="15">0+</div>
-          <div class="stat-label">Skills</div>
-        </div>
-      </div>
+
 
       <section class="timeline-section">
         <span class="section-label reveal">My Path</span>
@@ -222,24 +206,19 @@
 
         <div class="timeline">
           <div class="timeline-item">
-            <div class="timeline-date">2022 — Present</div>
-            <h4>Senior Full-Stack Developer</h4>
-            <p>Leading development of scalable web applications, mentoring junior developers, and architecting modern solutions using React, Node.js, and cloud technologies. Pioneering WebGL and hand-tracking interfaces.</p>
+            <div class="timeline-date">2026 — Present</div>
+            <h4>AI + XR Systems Builder</h4>
+            <p>Building end-to-end XR ecosystems like SYNTHÉ, combining AI, WebXR, and scalable full-stack architectures. Focused on spatial computing, computer vision, and intelligent platforms.</p>
           </div>
           <div class="timeline-item">
-            <div class="timeline-date">2020 — 2022</div>
-            <h4>Frontend Developer</h4>
-            <p>Specialized in building responsive and interactive UIs. Deep-dived into Three.js, GSAP, and modern CSS to create cinematic web experiences that feel premium and alive.</p>
+            <div class="timeline-date">2025 — 2026</div>
+            <h4>AR Developer & AI Engineer</h4>
+            <p>Expanded into AI integration, building CNN-based detection systems, RAG-powered assistants, and hand-tracking interfaces. Developed AR Smart Nutrition Scanner and AR Engine Visualization with RAG AI.</p>
           </div>
           <div class="timeline-item">
-            <div class="timeline-date">2019 — 2020</div>
-            <h4>Web Developer</h4>
-            <p>Started my professional journey building websites and web applications. Learned the fundamentals of full-stack development and best practices in the industry.</p>
-          </div>
-          <div class="timeline-item">
-            <div class="timeline-date">2018 — 2019</div>
-            <h4>Student & Open Source Contributor</h4>
-            <p>Built my first projects, contributed to open-source communities, and fell in love with the intersection of code and creativity.</p>
+            <div class="timeline-date">2025</div>
+            <h4>Augmented Reality Developer</h4>
+            <p>Started my journey building immersive AR systems — from monument explorers to machine lab simulations with chatbot integration. Learned Unity, computer vision fundamentals, and spatial interaction design.</p>
           </div>
         </div>
       </section>
@@ -248,7 +227,7 @@
 
   <footer>
     <div class="footer-inner">
-      <div class="footer-left">© 2024 Mukul · Crafted with code & creativity</div>
+      <div class="footer-left">© 2026 Mukul · Crafted with code & creativity</div>
       <div class="footer-links">
         <a href="https://github.com" target="_blank">GitHub</a>
         <a href="https://linkedin.com" target="_blank">LinkedIn</a>
@@ -270,28 +249,30 @@
       const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
       camera.position.z = 6;
 
-      const count = 2000;
-      const positions = new Float32Array(count * 3);
-      for (let i = 0; i < count; i++) {
-        positions[i*3] = (Math.random() - 0.5) * 20;
-        positions[i*3+1] = (Math.random() - 0.5) * 20;
-        positions[i*3+2] = (Math.random() - 0.5) * 20;
+      const sunGeo = new THREE.IcosahedronGeometry(1.5, 4);
+      const sunMat = new THREE.MeshBasicMaterial({ color: 0xFFD700, wireframe: true, transparent: true, opacity: 0.15 });
+      const sun = new THREE.Mesh(sunGeo, sunMat);
+      scene.add(sun);
+      
+      const particleCount = 1000;
+      const pos = new Float32Array(particleCount * 3);
+      for (let i = 0; i < particleCount; i++) {
+        pos[i*3] = (Math.random() - 0.5) * 30;
+        pos[i*3+1] = (Math.random() - 0.5) * 30;
+        pos[i*3+2] = (Math.random() - 0.5) * 30;
       }
       const geo = new THREE.BufferGeometry();
-      geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-      const mat = new THREE.PointsMaterial({ size: 0.02, color: 0x00ff88, transparent: true, opacity: 0.4, blending: THREE.AdditiveBlending });
-      scene.add(new THREE.Points(geo, mat));
-
-      const torusGeo = new THREE.TorusKnotGeometry(2, 0.6, 100, 16);
-      const torusMat = new THREE.MeshBasicMaterial({ color: 0x00d4ff, wireframe: true, transparent: true, opacity: 0.03 });
-      const torus = new THREE.Mesh(torusGeo, torusMat);
-      scene.add(torus);
+      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      const particles = new THREE.Points(geo, new THREE.PointsMaterial({ size: 0.04, color: 0xffffff, transparent: true, opacity: 0.5, blending: THREE.NormalBlending }));
+      scene.add(particles);
 
       function animate() {
         requestAnimationFrame(animate);
         const t = performance.now() * 0.001;
-        torus.rotation.x = t * 0.1;
-        torus.rotation.y = t * 0.05;
+        sun.rotation.x = t * 0.1;
+        sun.rotation.y = t * 0.15;
+        particles.rotation.y = t * 0.03;
+        particles.position.y = Math.sin(t * 0.2) * 0.5;
         renderer.render(scene, camera);
       }
       animate();

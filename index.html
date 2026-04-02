@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Mukul — Full Stack Developer & Creative Technologist. Building futuristic digital experiences with cutting-edge web technology.">
-  <title>MUKUL · Full Stack Developer & Creative Technologist</title>
+  <meta name="description" content="Mukul — Creative Developer & XR Engineer. Building futuristic digital experiences and full-stack platforms.">
+  <title>MUKUL · Creative Developer & XR Engineer</title>
 
   <script src="https://unpkg.com/three@0.152.2/build/three.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
@@ -13,21 +13,21 @@
 
   <style>
     :root {
-      --primary: #00ff88;
-      --primary-dim: rgba(0,255,136,0.15);
-      --secondary: #00d4ff;
-      --accent: #ff006e;
-      --accent2: #a855f7;
-      --accent3: #ffb703;
-      --bg: #050816;
-      --bg-card: rgba(12,15,30,0.6);
-      --text: #e4e8f1;
-      --text-muted: #7a839b;
-      --glow-primary: 0 0 40px rgba(0,255,136,0.25);
-      --glow-secondary: 0 0 40px rgba(0,212,255,0.25);
+      --primary: #FF7700;
+      --primary-dim: rgba(255, 119, 0, 0.15);
+      --secondary: #00A6FB;
+      --accent: #FF006E;
+      --accent2: #8338EC;
+      --accent3: #FFBE0B;
+      --bg: #E8F1F8;
+      --bg-card: rgba(255, 255, 255, 0.65);
+      --text: #1E293B;
+      --text-muted: #475569;
+      --glow-primary: 0 0 40px rgba(255, 119, 0, 0.3);
+      --glow-secondary: 0 0 40px rgba(0, 166, 251, 0.3);
       --font-display: 'Outfit', sans-serif;
       --font-mono: 'Space Mono', 'JetBrains Mono', monospace;
-      --border-glass: 1px solid rgba(255,255,255,0.06);
+      --border-glass: 1px solid rgba(255, 255, 255, 0.8);
       --radius: 16px;
     }
 
@@ -36,7 +36,7 @@
     html { scroll-behavior: smooth; }
 
     body {
-      background: var(--bg);
+      background: linear-gradient(135deg, #A1C4FD 0%, #C2E9FB 100%);
       color: var(--text);
       font-family: var(--font-display);
       line-height: 1.6;
@@ -65,24 +65,25 @@
       );
     }
 
-    /* ── Floating orbs ── */
+    /* ── Floating orbs (Sun & Clouds) ── */
     .orb {
       position: fixed;
       border-radius: 50%;
-      filter: blur(80px);
       pointer-events: none;
       z-index: 1;
-      animation: orbFloat 20s ease-in-out infinite;
     }
-    .orb-1 { width: 500px; height: 500px; background: rgba(0,255,136,0.06); top: -10%; left: -10%; animation-delay: 0s; }
-    .orb-2 { width: 400px; height: 400px; background: rgba(0,212,255,0.05); bottom: -10%; right: -10%; animation-delay: -7s; }
-    .orb-3 { width: 350px; height: 350px; background: rgba(168,85,247,0.04); top: 40%; right: 20%; animation-delay: -14s; }
+    .orb-1 {
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, #FFFBEB 0%, #FFD60A 40%, rgba(255,214,10,0) 80%);
+      top: 10%; left: 50%; transform: translateX(-50%);
+      filter: blur(30px); animation: sunPulse 6s ease-in-out infinite; opacity: 0.9;
+    }
+    .orb-2 { width: 400px; height: 400px; background: rgba(255,255,255,0.4); bottom: -10%; right: -10%; filter: blur(60px); }
+    .orb-3 { width: 350px; height: 350px; background: rgba(255,255,255,0.3); top: 40%; left: -10%; filter: blur(50px); }
 
-    @keyframes orbFloat {
-      0%, 100% { transform: translate(0, 0) scale(1); }
-      25% { transform: translate(30px, -40px) scale(1.05); }
-      50% { transform: translate(-20px, 20px) scale(0.95); }
-      75% { transform: translate(40px, 30px) scale(1.02); }
+    @keyframes sunPulse {
+      0%, 100% { filter: blur(30px) brightness(1); transform: translateX(-50%) scale(1); }
+      50% { filter: blur(45px) brightness(1.1); transform: translateX(-50%) scale(1.05); }
     }
 
     /* ── Navigation ── */
@@ -90,20 +91,20 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 20px 48px;
+      padding: 24px 48px;
       position: fixed;
       top: 0; left: 0; right: 0;
       z-index: 100;
-      background: rgba(5,8,22,0.6);
+      background: rgba(255,255,255,0.4);
       backdrop-filter: blur(20px) saturate(1.4);
       border-bottom: var(--border-glass);
       transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     nav.scrolled {
-      padding: 14px 48px;
-      background: rgba(5,8,22,0.85);
-      box-shadow: 0 4px 30px rgba(0,0,0,0.3);
+      padding: 16px 48px;
+      background: rgba(255,255,255,0.85);
+      box-shadow: 0 4px 30px rgba(0,0,0,0.05);
     }
 
     .logo {
@@ -707,14 +708,14 @@
   <div class="page-content">
     <section class="hero" id="hero">
       <div class="container">
-        <div class="hero-badge" id="hero-badge">Available for hire · 2024</div>
+        <div class="hero-badge" id="hero-badge">Open to Opportunities · 2026</div>
         <h1 id="hero-title">
-          <span class="line">Creative</span>
-          <span class="line"><span class="gradient-text">Developer</span></span>
+          <span class="line">Hello, I'm</span>
+          <span class="line"><span class="gradient-text">Mukul</span></span>
         </h1>
         <p class="subtitle" id="hero-subtitle">
           I build <span id="typed-text"></span><span class="typing-cursor"></span>
-          <br>Crafting pixel-perfect, immersive web experiences with modern technology.
+          <br>Designing Intelligence. Engineering Reality.
         </p>
         <div class="hero-buttons" id="hero-buttons">
           <a href="projects.html" class="btn btn-primary">Explore Work →</a>
@@ -728,26 +729,7 @@
       </div>
     </section>
 
-    <section class="container">
-      <div class="stats-banner">
-        <div class="stat-item reveal">
-          <div class="stat-number" data-count="5">0+</div>
-          <div class="stat-label">Years Experience</div>
-        </div>
-        <div class="stat-item reveal">
-          <div class="stat-number" data-count="50">0+</div>
-          <div class="stat-label">Projects Completed</div>
-        </div>
-        <div class="stat-item reveal">
-          <div class="stat-number" data-count="30">0+</div>
-          <div class="stat-label">Happy Clients</div>
-        </div>
-        <div class="stat-item reveal">
-          <div class="stat-number" data-count="15">0+</div>
-          <div class="stat-label">Technologies</div>
-        </div>
-      </div>
-    </section>
+
 
     <section class="container" id="featured">
       <div class="section-header reveal">
@@ -758,51 +740,55 @@
         <div class="project-card reveal">
           <div class="project-card-header">
             <div class="project-card-visual" style="background: linear-gradient(135deg, rgba(0,255,136,0.1), rgba(168,85,247,0.1));">
-              <span class="icon">🌐</span>
+              <span class="icon">🚀</span>
             </div>
           </div>
           <div class="project-card-body">
-            <div class="project-card-category">Web App</div>
-            <h3>Interactive 3D Portfolio</h3>
-            <p>A dynamic 3D portfolio with gesture controls, real-time animations and immersive WebGL-powered interactions.</p>
+            <div class="project-card-category">AI / AR / XR / Platform</div>
+            <h3>SYNTHÉ — AI-Powered XR Ecosystem</h3>
+            <p>Full-stack XR ecosystem with marketplace, WebXR viewer, AI learning hub, and execution pipeline.</p>
             <div class="tags">
-              <span class="tag">Three.js</span>
-              <span class="tag">WebGL</span>
-              <span class="tag">GSAP</span>
+              <span class="tag">Next.js</span>
+              <span class="tag">TypeScript</span>
+              <span class="tag">Firebase</span>
+              <span class="tag">Gemini AI</span>
+              <span class="tag">WebXR</span>
             </div>
           </div>
         </div>
         <div class="project-card reveal">
           <div class="project-card-header">
             <div class="project-card-visual" style="background: linear-gradient(135deg, rgba(0,212,255,0.1), rgba(255,0,110,0.1));">
-              <span class="icon">🛒</span>
+              <span class="icon">🔬</span>
             </div>
           </div>
           <div class="project-card-body">
-            <div class="project-card-category">Full Stack</div>
-            <h3>E-Commerce Platform</h3>
-            <p>Full-stack solution with real-time inventory management, Stripe payments, and responsive design.</p>
+            <div class="project-card-category">AI / AR</div>
+            <h3>AR Engine Visualization + RAG AI</h3>
+            <p>AR system with AI assistant for real-time explanations of complex engine components and mechanisms.</p>
             <div class="tags">
-              <span class="tag">React</span>
-              <span class="tag">Node.js</span>
-              <span class="tag">MongoDB</span>
+              <span class="tag">Unity</span>
+              <span class="tag">Computer Vision</span>
+              <span class="tag">RAG</span>
+              <span class="tag">AI</span>
             </div>
           </div>
         </div>
         <div class="project-card reveal">
           <div class="project-card-header">
             <div class="project-card-visual" style="background: linear-gradient(135deg, rgba(255,183,3,0.1), rgba(0,255,136,0.1));">
-              <span class="icon">🤖</span>
+              <span class="icon">🍎</span>
             </div>
           </div>
           <div class="project-card-body">
-            <div class="project-card-category">AI / ML</div>
-            <h3>AI Chat Application</h3>
-            <p>Real-time messaging with AI integration, WebSocket support, and a cinematic dark UI.</p>
+            <div class="project-card-category">AI / AR</div>
+            <h3>AR Smart Nutrition Scanner</h3>
+            <p>CNN-based system for detecting food items and providing real-time nutritional information via AR overlays.</p>
             <div class="tags">
+              <span class="tag">TensorFlow</span>
+              <span class="tag">CNN</span>
+              <span class="tag">AR</span>
               <span class="tag">Python</span>
-              <span class="tag">FastAPI</span>
-              <span class="tag">Socket.io</span>
             </div>
           </div>
         </div>
@@ -820,7 +806,7 @@
 
   <footer>
     <div class="footer-inner">
-      <div class="footer-left">© 2024 Mukul · Crafted with code & creativity</div>
+      <div class="footer-left">© 2026 Mukul · Crafted with code & creativity</div>
       <div class="footer-links">
         <a href="https://github.com" target="_blank">GitHub</a>
         <a href="https://linkedin.com" target="_blank">LinkedIn</a>
@@ -842,59 +828,37 @@
       const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
       camera.position.z = 5;
 
-      // Particles
-      const count = 3000;
-      const positions = new Float32Array(count * 3);
-      const colors = new Float32Array(count * 3);
-      const sizes = new Float32Array(count);
-
-      const palette = [
-        [0, 1, 0.53],    // primary green
-        [0, 0.83, 1],    // cyan
-        [0.66, 0.33, 0.97], // purple
-        [1, 0.72, 0.01],  // gold
-      ];
-
-      for (let i = 0; i < count; i++) {
-        positions[i * 3] = (Math.random() - 0.5) * 20;
-        positions[i * 3 + 1] = (Math.random() - 0.5) * 20;
-        positions[i * 3 + 2] = (Math.random() - 0.5) * 20;
-
-        const col = palette[Math.floor(Math.random() * palette.length)];
-        colors[i * 3] = col[0];
-        colors[i * 3 + 1] = col[1];
-        colors[i * 3 + 2] = col[2];
-
-        sizes[i] = Math.random() * 3 + 0.5;
+      // Particles & Sun WebGL
+      const particleCount = 2000;
+      const particlePos = new Float32Array(particleCount * 3);
+      for (let i = 0; i < particleCount; i++) {
+        particlePos[i * 3] = (Math.random() - 0.5) * 40;
+        particlePos[i * 3 + 1] = (Math.random() - 0.5) * 40;
+        particlePos[i * 3 + 2] = (Math.random() - 0.5) * 40;
       }
 
-      const geometry = new THREE.BufferGeometry();
-      geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-      geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-      geometry.setAttribute('size', new THREE.BufferAttribute(sizes, 1));
-
-      const material = new THREE.PointsMaterial({
-        size: 0.03,
-        vertexColors: true,
+      const particleGeo = new THREE.BufferGeometry();
+      particleGeo.setAttribute('position', new THREE.BufferAttribute(particlePos, 3));
+      const particleMat = new THREE.PointsMaterial({
+        size: 0.04,
+        color: 0xffffff,
         transparent: true,
-        opacity: 0.6,
-        blending: THREE.AdditiveBlending,
-        sizeAttenuation: true,
+        opacity: 0.5,
+        blending: THREE.NormalBlending
       });
-
-      const particles = new THREE.Points(geometry, material);
+      const particles = new THREE.Points(particleGeo, particleMat);
       scene.add(particles);
 
-      // Wireframe sphere
-      const sphereGeo = new THREE.IcosahedronGeometry(2, 1);
-      const wireMat = new THREE.MeshBasicMaterial({
-        color: 0x00ff88,
+      // Wireframe Sun
+      const sunGeo = new THREE.IcosahedronGeometry(2, 4);
+      const sunMat = new THREE.MeshBasicMaterial({
+        color: 0xFFD700,
         wireframe: true,
         transparent: true,
-        opacity: 0.04,
+        opacity: 0.15,
       });
-      const sphere = new THREE.Mesh(sphereGeo, wireMat);
-      scene.add(sphere);
+      const sun = new THREE.Mesh(sunGeo, sunMat);
+      scene.add(sun);
 
       let mouse = { x: 0, y: 0 };
 
@@ -907,11 +871,12 @@
         requestAnimationFrame(animate);
         const time = performance.now() * 0.001;
 
-        particles.rotation.y = time * 0.03 + mouse.x * 0.1;
-        particles.rotation.x = time * 0.02 + mouse.y * 0.1;
+        particles.rotation.y = time * 0.02 + mouse.x * 0.05;
+        particles.rotation.x = time * 0.01 + mouse.y * 0.05;
+        particles.position.y = Math.sin(time * 0.2) * 0.5;
 
-        sphere.rotation.y = time * 0.1;
-        sphere.rotation.x = time * 0.05;
+        sun.rotation.y = time * 0.08;
+        sun.rotation.x = time * 0.05;
 
         renderer.render(scene, camera);
       }
@@ -927,12 +892,12 @@
 
     // ── Typing effect ──
     const phrases = [
-      'immersive 3D experiences.',
-      'full-stack web applications.',
-      'AI-powered solutions.',
-      'stunning UI/UX designs.',
-      'interactive visualizations.',
-      'hand-tracking interfaces.',
+      'AI-powered XR platforms.',
+      'augmented reality systems.',
+      'interactive 3D simulations.',
+      'computer vision applications.',
+      'full-stack intelligent systems.',
+      'spatial computing experiences.',
     ];
     let phraseIdx = 0, charIdx = 0, isDeleting = false;
     const typedEl = document.getElementById('typed-text');

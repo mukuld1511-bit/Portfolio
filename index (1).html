@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MUKUL · Full Stack Developer & Creative</title>
+  <title>MUKUL · Creative Developer & XR Engineer</title>
   
   <script src="https://unpkg.com/three@0.152.2/build/three.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
@@ -12,14 +12,14 @@
   <style>
     :root {
       --primary: #00ff88;
-      --secondary: #00d4ff;
-      --accent: #ff006e;
-      --accent2: #ffb703;
-      --bg: #0a0f1f;
-      --bg-light: #1a1f35;
-      --bg-lighter: #242d47;
-      --text: #ffffff;
-      --text-muted: #b0b8c8;
+      --secondary: #00A6FB;
+      --accent: #FF006E;
+      --accent2: #8338EC;
+      --bg: #E8F1F8;
+      --bg-light: #E8F1F8;
+      --bg-lighter: rgba(255,255,255,0.7);
+      --text: #0F172A;
+      --text-muted: #334155;
       --font-display: 'Outfit', sans-serif;
       --font-mono: 'Space Mono', monospace;
     }
@@ -29,7 +29,7 @@
     }
 
     body {
-      background: linear-gradient(135deg, var(--bg) 0%, #1a0f35 100%);
+      background: linear-gradient(135deg, #A1C4FD 0%, #C2E9FB 100%);
       color: var(--text);
       font-family: var(--font-display);
       line-height: 1.6;
@@ -445,7 +445,7 @@
   <main class="container">
     <section class="hero">
       <h1>Hello, I'm Mukul</h1>
-      <p class="subtitle">Creative Developer | Full Stack Engineer | UI/UX Enthusiast</p>
+      <p class="subtitle">Creative Developer & XR Engineer | Designing Intelligence. Engineering Reality.</p>
       <div class="cta-buttons">
         <a href="projects.html" class="btn btn-primary">View My Work</a>
         <a href="contact.html" class="btn btn-secondary">Get In Touch</a>
@@ -457,29 +457,30 @@
       <h2 class="section-title">Recent Projects</h2>
       <div class="cards-grid">
         <div class="card">
-          <h3>Interactive Portfolio</h3>
-          <p>A dynamic 3D portfolio with gesture and mouse controls, featuring real-time animations and immersive user interactions.</p>
+          <h3>SYNTHÉ — XR Creation Ecosystem</h3>
+          <p>Full-stack XR ecosystem with marketplace, WebXR viewer, AI learning hub, and execution pipeline.</p>
           <div class="tags">
-            <span class="tag">Three.js</span>
-            <span class="tag">WebGL</span>
-            <span class="tag">GSAP</span>
+            <span class="tag">Next.js</span>
+            <span class="tag">TypeScript</span>
+            <span class="tag">Firebase</span>
+            <span class="tag">Gemini AI</span>
           </div>
         </div>
         <div class="card">
-          <h3>E-Commerce Platform</h3>
-          <p>Full-stack solution with real-time inventory management, payment integration, and responsive design.</p>
+          <h3>AR Engine + RAG AI</h3>
+          <p>AR system with AI assistant for real-time explanations of complex engine components and mechanisms.</p>
           <div class="tags">
-            <span class="tag">React</span>
-            <span class="tag">Node.js</span>
-            <span class="tag">MongoDB</span>
+            <span class="tag">Unity</span>
+            <span class="tag">Computer Vision</span>
+            <span class="tag">RAG</span>
           </div>
         </div>
         <div class="card">
-          <h3>AI Chat Application</h3>
-          <p>Real-time messaging app with AI integration, WebSocket support, and beautiful dark UI.</p>
+          <h3>AR Smart Nutrition Scanner</h3>
+          <p>CNN-based system for detecting food items and providing real-time nutritional information via AR.</p>
           <div class="tags">
-            <span class="tag">React</span>
-            <span class="tag">Socket.io</span>
+            <span class="tag">TensorFlow</span>
+            <span class="tag">CNN</span>
             <span class="tag">Python</span>
           </div>
         </div>
@@ -489,7 +490,7 @@
 
   <footer>
     <div class="footer-content">
-      <p>© 2024 Mukul. All rights reserved.</p>
+      <p>© 2026 Mukul. Crafted with code & creativity.</p>
       <div class="social-links">
         <a href="https://github.com" target="_blank">GitHub</a>
         <a href="https://linkedin.com" target="_blank">LinkedIn</a>
@@ -530,7 +531,7 @@
       }
 
       draw() {
-        ctx.fillStyle = `rgba(0, 255, 136, ${this.opacity})`;
+        ctx.fillStyle = `rgba(255, 255, 255, ${this.opacity})`;
         ctx.beginPath();
         ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
         ctx.fill();
@@ -542,8 +543,7 @@
     }
 
     function animate() {
-      ctx.fillStyle = 'rgba(10, 15, 31, 0.1)';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       particles.forEach(p => {
         p.update();

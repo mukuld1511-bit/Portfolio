@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Contact Mukul — Get in touch for collaborations, freelance projects, or just to say hi.">
+  <meta name="description" content="Contact Mukul — Get in touch for internships, collaborations, or just to say hi.">
   <title>Contact · MUKUL</title>
 
   <script src="https://unpkg.com/three@0.152.2/build/three.min.js"></script>
@@ -13,25 +13,25 @@
 
   <style>
     :root {
-      --primary: #00ff88; --primary-dim: rgba(0,255,136,0.15); --secondary: #00d4ff; --accent: #ff006e;
-      --accent2: #a855f7; --bg: #050816; --bg-card: rgba(12,15,30,0.6);
-      --text: #e4e8f1; --text-muted: #7a839b;
+      --primary: #FF7700; --primary-dim: rgba(255, 119, 0, 0.15); --secondary: #00A6FB; --accent: #FF006E;
+      --accent2: #8338EC; --bg: #E8F1F8; --bg-card: rgba(255, 255, 255, 0.65);
+      --text: #0F172A; --text-muted: #334155;
       --font-display: 'Outfit', sans-serif; --font-mono: 'Space Mono', 'JetBrains Mono', monospace;
-      --border-glass: 1px solid rgba(255,255,255,0.06); --radius: 16px;
+      --border-glass: 1px solid rgba(255, 255, 255, 0.7); --radius: 16px;
     }
     *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
     html{scroll-behavior:smooth}
-    body{background:var(--bg);color:var(--text);font-family:var(--font-display);line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+    body{background: linear-gradient(135deg, #A1C4FD 0%, #C2E9FB 100%);color:var(--text);font-family:var(--font-display);line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
 
     #three-bg{position:fixed;inset:0;z-index:0}
-    .scanlines{position:fixed;inset:0;z-index:1;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0,rgba(255,255,255,0.008) 1px,transparent 2px)}
-    .orb{position:fixed;border-radius:50%;filter:blur(80px);pointer-events:none;z-index:1;animation:orbFloat 20s ease-in-out infinite}
-    .orb-1{width:500px;height:500px;background:rgba(0,255,136,0.06);bottom:-10%;left:20%}
-    .orb-2{width:400px;height:400px;background:rgba(0,212,255,0.04);top:10%;right:-5%;animation-delay:-10s}
-    @keyframes orbFloat{0%,100%{transform:translate(0,0) scale(1)}25%{transform:translate(30px,-40px) scale(1.05)}50%{transform:translate(-20px,20px) scale(0.95)}75%{transform:translate(40px,30px) scale(1.02)}}
+    .scanlines{position:fixed;inset:0;z-index:1;pointer-events:none}
+    .orb{position:fixed;border-radius:50%;pointer-events:none;z-index:1}
+    .orb-1{width:500px;height:500px;background:radial-gradient(circle, #FFFBEB 0%, #FFD60A 40%, rgba(255,214,10,0) 80%);top:10%;left:50%;transform:translateX(-50%);filter:blur(30px);animation:sunPulse 6s ease-in-out infinite;opacity:0.9}
+    .orb-2{width:400px;height:400px;background:rgba(255,255,255,0.4);bottom:-10%;right:-10%;filter:blur(60px)}
+    @keyframes sunPulse{0%,100%{filter:blur(30px) brightness(1);transform:translateX(-50%) scale(1);}50%{filter:blur(45px) brightness(1.1);transform:translateX(-50%) scale(1.05);}}
 
-    nav{display:flex;justify-content:space-between;align-items:center;padding:20px 48px;position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(5,8,22,0.6);backdrop-filter:blur(20px) saturate(1.4);border-bottom:var(--border-glass);transition:all 0.4s cubic-bezier(0.16,1,0.3,1)}
-    nav.scrolled{padding:14px 48px;background:rgba(5,8,22,0.85);box-shadow:0 4px 30px rgba(0,0,0,0.3)}
+    nav{display:flex;justify-content:space-between;align-items:center;padding:24px 48px;position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(255,255,255,0.4);backdrop-filter:blur(20px) saturate(1.4);border-bottom:var(--border-glass);transition:all 0.4s cubic-bezier(0.16,1,0.3,1)}
+    nav.scrolled{padding:16px 48px;background:rgba(255,255,255,0.85);box-shadow:0 4px 30px rgba(0,0,0,0.05)}
     .logo{font-size:24px;font-weight:800;letter-spacing:6px;text-transform:uppercase;cursor:pointer;text-decoration:none}
     .logo-text{background:linear-gradient(135deg,var(--primary),var(--secondary));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
     .logo-dot{display:inline-block;width:8px;height:8px;background:var(--accent);border-radius:50%;margin-left:2px;animation:pulse 2s ease-in-out infinite;vertical-align:super}
@@ -173,7 +173,7 @@
             <div class="info-details">
               <h4>Email</h4>
               <p><a href="mailto:hello@mukul.dev">hello@mukul.dev</a></p>
-              <p class="small">Usually respond within 24 hours</p>
+              <p class="small">Usually respond within 24–48 hours</p>
             </div>
           </div>
 
@@ -190,7 +190,7 @@
             <div class="info-icon">⏰</div>
             <div class="info-details">
               <h4>Availability</h4>
-              <p>Open to freelance & full-time opportunities</p>
+              <p>Open to internships & collaborations</p>
               <p class="small">Currently available for new projects</p>
             </div>
           </div>
@@ -264,11 +264,11 @@
         <div class="faq-grid">
           <div class="faq-card reveal">
             <h4>What's your typical response time?</h4>
-            <p>I respond to all inquiries within 24 hours. For urgent matters, include "URGENT" in the subject line.</p>
+            <p>I respond to all inquiries within 24–48 hours. For urgent matters, include "URGENT" in the subject line.</p>
           </div>
           <div class="faq-card reveal">
-            <h4>Do you take freelance projects?</h4>
-            <p>Yes! I'm available for freelance work in web development, 3D/WebGL experiences, AI integration, and creative tech projects.</p>
+            <h4>Are you open to collaborations?</h4>
+            <p>Yes! I'm available for internships and collaborations in AR/XR development, full-stack engineering, and creative tech projects.</p>
           </div>
           <div class="faq-card reveal">
             <h4>What's your project process?</h4>
@@ -276,7 +276,7 @@
           </div>
           <div class="faq-card reveal">
             <h4>What technologies do you work with?</h4>
-            <p>React, Three.js, Node.js, Python, and more. I choose the best tools based on your project's specific needs and goals.</p>
+            <p>React, Next.js, TypeScript, Three.js, Unity, TensorFlow, Computer Vision, Python, Node.js, and more. I choose the best tools for each project's needs.</p>
           </div>
         </div>
       </section>
@@ -285,7 +285,7 @@
 
   <footer>
     <div class="footer-inner">
-      <div class="footer-left">© 2024 Mukul · Crafted with code & creativity</div>
+      <div class="footer-left">© 2026 Mukul · Crafted with code & creativity</div>
       <div class="footer-links">
         <a href="https://github.com" target="_blank">GitHub</a>
         <a href="https://linkedin.com" target="_blank">LinkedIn</a>
@@ -307,61 +307,30 @@
       const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
       camera.position.z = 7;
 
-      const nodeCount = 80;
-      const nodes = [];
-      for (let i = 0; i < nodeCount; i++) {
-        nodes.push({
-          pos: new THREE.Vector3((Math.random()-0.5)*14, (Math.random()-0.5)*14, (Math.random()-0.5)*14),
-          vel: new THREE.Vector3((Math.random()-0.5)*0.004, (Math.random()-0.5)*0.004, (Math.random()-0.5)*0.004),
-        });
+      const sunGeo = new THREE.IcosahedronGeometry(1.5, 4);
+      const sunMat = new THREE.MeshBasicMaterial({ color: 0xFFD700, wireframe: true, transparent: true, opacity: 0.15 });
+      const sun = new THREE.Mesh(sunGeo, sunMat);
+      scene.add(sun);
+      
+      const particleCount = 1000;
+      const pos = new Float32Array(particleCount * 3);
+      for (let i = 0; i < particleCount; i++) {
+        pos[i*3] = (Math.random() - 0.5) * 30;
+        pos[i*3+1] = (Math.random() - 0.5) * 30;
+        pos[i*3+2] = (Math.random() - 0.5) * 30;
       }
-
-      const nodePositions = new Float32Array(nodeCount * 3);
-      const nodeGeo = new THREE.BufferGeometry();
-      nodeGeo.setAttribute('position', new THREE.BufferAttribute(nodePositions, 3));
-      scene.add(new THREE.Points(nodeGeo, new THREE.PointsMaterial({ size: 0.06, color: 0x00ff88, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending })));
-
-      const maxLines = nodeCount * nodeCount;
-      const linePositions = new Float32Array(maxLines * 6);
-      const lineGeo = new THREE.BufferGeometry();
-      lineGeo.setAttribute('position', new THREE.BufferAttribute(linePositions, 3));
-      const lineMat = new THREE.LineBasicMaterial({ color: 0x00ff88, transparent: true, opacity: 0.06 });
-      const lines = new THREE.LineSegments(lineGeo, lineMat);
-      scene.add(lines);
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      const particles = new THREE.Points(geo, new THREE.PointsMaterial({ size: 0.04, color: 0xffffff, transparent: true, opacity: 0.5, blending: THREE.NormalBlending }));
+      scene.add(particles);
 
       function animate() {
         requestAnimationFrame(animate);
-        let lineIdx = 0;
-
-        for (let i = 0; i < nodeCount; i++) {
-          const n = nodes[i];
-          n.pos.add(n.vel);
-          if (Math.abs(n.pos.x) > 7) n.vel.x *= -1;
-          if (Math.abs(n.pos.y) > 7) n.vel.y *= -1;
-          if (Math.abs(n.pos.z) > 7) n.vel.z *= -1;
-          nodePositions[i*3] = n.pos.x;
-          nodePositions[i*3+1] = n.pos.y;
-          nodePositions[i*3+2] = n.pos.z;
-
-          for (let j = i+1; j < nodeCount; j++) {
-            const dist = n.pos.distanceTo(nodes[j].pos);
-            if (dist < 3) {
-              linePositions[lineIdx*6] = n.pos.x;
-              linePositions[lineIdx*6+1] = n.pos.y;
-              linePositions[lineIdx*6+2] = n.pos.z;
-              linePositions[lineIdx*6+3] = nodes[j].pos.x;
-              linePositions[lineIdx*6+4] = nodes[j].pos.y;
-              linePositions[lineIdx*6+5] = nodes[j].pos.z;
-              lineIdx++;
-            }
-          }
-        }
-
-        for (let i = lineIdx * 6; i < linePositions.length; i++) linePositions[i] = 0;
-        nodeGeo.attributes.position.needsUpdate = true;
-        lineGeo.attributes.position.needsUpdate = true;
-        lineGeo.setDrawRange(0, lineIdx * 2);
-
+        const t = performance.now() * 0.001;
+        sun.rotation.x = t * 0.1;
+        sun.rotation.y = t * 0.15;
+        particles.rotation.y = t * 0.03;
+        particles.position.y = Math.sin(t * 0.2) * 0.5;
         renderer.render(scene, camera);
       }
       animate();
