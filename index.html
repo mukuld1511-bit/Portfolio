@@ -29,6 +29,17 @@
       --font-mono: 'Space Mono', 'JetBrains Mono', monospace;
       --border-glass: 1px solid rgba(255, 255, 255, 0.8);
       --radius: 16px;
+    
+      --sun-1: #FFFBEB; --sun-2: #FFD60A; --orb-2-bg: rgba(255,255,255,0.4);
+      --nav-bg: rgba(255,255,255,0.4); --nav-bg-scrolled: rgba(255,255,255,0.85);
+      --cloud-op: 0.6; --green-op: 1; --bg-top: #A1C4FD; --bg-bot: #C2E9FB;
+    }
+    [data-theme="dark"] {
+      --bg-top: #0A0F1F; --bg-bot: #1A1F35; --bg-card: rgba(12, 15, 30, 0.65);
+      --text: #F8FAFC; --text-muted: #94A3B8; --border-glass: 1px solid rgba(255, 255, 255, 0.08);
+      --sun-1: #E2E8F0; --sun-2: #94A3B8; --orb-2-bg: rgba(79, 70, 229, 0.15);
+      --nav-bg: rgba(10, 15, 31, 0.6); --nav-bg-scrolled: rgba(10, 15, 31, 0.85);
+      --cloud-op: 0.1; --green-op: 0;
     }
 
     *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
@@ -36,13 +47,13 @@
     html { scroll-behavior: smooth; }
 
     body {
-      background: linear-gradient(135deg, #A1C4FD 0%, #C2E9FB 100%);
+      background: linear-gradient(135deg, var(--bg-top) 0%, var(--bg-bot) 100%);
       color: var(--text);
       font-family: var(--font-display);
       line-height: 1.6;
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
-    }
+    ; transition: background 1.5s ease, color 0.5s ease; }
 
     /* ── Three.js Canvas ── */
     #three-bg {
@@ -74,11 +85,11 @@
     }
     .orb-1 {
       width: 500px; height: 500px;
-      background: radial-gradient(circle, #FFFBEB 0%, #FFD60A 40%, rgba(255,214,10,0) 80%);
+      background: radial-gradient(circle, var(--sun-1) 0%, var(--sun-2) 40%, rgba(255,214,10,0) 80%) 80%);
       top: 10%; left: 50%; transform: translateX(-50%);
       filter: blur(30px); animation: sunPulse 6s ease-in-out infinite; opacity: 0.9;
-    }
-    .orb-2 { width: 400px; height: 400px; background: rgba(255,255,255,0.4); bottom: -10%; right: -10%; filter: blur(60px); }
+    ; transition: background 1.5s ease; }
+    .orb-2 { width: 400px; height: 400px; background: var(--orb-2-bg); bottom: -10%; right: -10%; filter: blur(60px); ; transition: background 1.5s ease; }
     .orb-3 { width: 350px; height: 350px; background: rgba(255,255,255,0.3); top: 40%; left: -10%; filter: blur(50px); }
 
     @keyframes sunPulse {
@@ -95,17 +106,17 @@
       position: fixed;
       top: 0; left: 0; right: 0;
       z-index: 100;
-      background: rgba(255,255,255,0.4);
+      background: var(--nav-bg);
       backdrop-filter: blur(20px) saturate(1.4);
       border-bottom: var(--border-glass);
       transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-    }
+    ; transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1), background 1.5s ease; }
 
     nav.scrolled {
       padding: 16px 48px;
-      background: rgba(255,255,255,0.85);
+      background: var(--nav-bg-scrolled);
       box-shadow: 0 4px 30px rgba(0,0,0,0.05);
-    }
+     }
 
     .logo {
       font-size: 24px;
@@ -682,11 +693,25 @@
       .nav-links a { font-size: 9px; padding: 6px 8px; }
       .stats-banner { grid-template-columns: 1fr; }
     }
-  </style>
+  
+    .nature-layer { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+    .cloud { position: absolute; background: #fff; border-radius: 50%; filter: blur(40px); opacity: var(--cloud-op); transition: opacity 1.5s ease; }
+    .cloud-1 { width: 500px; height: 150px; top: 15%; left: 5%; animation: floatCloud 22s infinite alternate; }
+    .cloud-2 { width: 400px; height: 120px; top: 25%; right: 10%; animation: floatCloud 18s infinite alternate-reverse; }
+    .cloud-3 { width: 600px; height: 200px; top: 5%; left: 50%; animation: floatCloud 25s infinite alternate; }
+    .greenery { position: absolute; bottom: -50px; left: -10%; right: -10%; height: 35vh; background: radial-gradient(ellipse at bottom, rgba(34, 197, 94, 0.25) 0%, rgba(16, 185, 129, 0.1) 40%, transparent 70%); filter: blur(30px); opacity: var(--green-op); transition: opacity 1.5s ease; }
+    @keyframes floatCloud { 0% { transform: translateY(0) translateX(0); } 100% { transform: translateY(-20px) translateX(30px); } }
+    </style>
 </head>
 <body>
   <canvas id="three-bg"></canvas>
   <div class="scanlines"></div>
+  <div class="nature-layer">
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
+    <div class="cloud cloud-3"></div>
+    <div class="greenery"></div>
+  </div>
   <div class="orb orb-1"></div>
   <div class="orb orb-2"></div>
   <div class="orb orb-3"></div>
@@ -702,6 +727,7 @@
       <li><a href="skills.html" class="nav-link" data-page="skills">Skills</a></li>
       <li><a href="handtracking.html" class="nav-link" data-page="handtracking">✋ Hand Track</a></li>
       <li><a href="contact.html" class="nav-cta" data-page="contact">Contact</a></li>
+      <li><a href="#" class="nav-link" id="theme-toggle" style="font-size: 16px; padding: 4px 10px;">🌙</a></li>
     </ul>
   </nav>
 
