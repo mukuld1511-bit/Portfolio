@@ -1,0 +1,375 @@
+╔════════════════════════════════════════════════════════════════╗
+║     PORTFOLIO CUSTOMIZATION - COPY & PASTE EXAMPLES            ║
+╚════════════════════════════════════════════════════════════════╝
+
+This file contains ready-to-use code snippets for common customizations.
+Just copy and paste into your HTML files!
+
+═══════════════════════════════════════════════════════════════════
+
+1. UPDATE YOUR NAME & BASIC INFO
+═══════════════════════════════════════════════════════════════════
+
+Find in index.html (lines 225-230):
+──────────────────────────────────
+    <h1>Hello, I'm Mukul</h1>
+    <p class="subtitle">Creative Developer | Full Stack Engineer | UI/UX Enthusiast</p>
+
+Replace with:
+──────────────
+    <h1>Hello, I'm John Smith</h1>
+    <p class="subtitle">Full Stack Developer | UI Designer | Web Enthusiast</p>
+
+═══════════════════════════════════════════════════════════════════
+
+2. UPDATE YOUR EMAIL
+═══════════════════════════════════════════════════════════════════
+
+Find in contact.html (line 304):
+─────────────────────────────────
+<a href="mailto:hello@mukul.dev">hello@mukul.dev</a>
+
+Replace with:
+─────────────
+<a href="mailto:john@example.com">john@example.com</a>
+
+Also find (line 402):
+────────────────────
+<button type="submit" class="submit-btn" id="submitBtn">Send Message</button>
+
+═══════════════════════════════════════════════════════════════════
+
+3. UPDATE SOCIAL MEDIA LINKS
+═══════════════════════════════════════════════════════════════════
+
+Example for GitHub - Find in footer (all pages):
+─────────────────────────────────────────────────
+<a href="https://github.com" target="_blank">GitHub</a>
+
+Replace with:
+─────────────
+<a href="https://github.com/your-username" target="_blank">GitHub</a>
+
+LinkedIn example:
+─────────────────
+<a href="https://linkedin.com/in/your-username" target="_blank">LinkedIn</a>
+
+Twitter example:
+────────────────
+<a href="https://twitter.com/your-username" target="_blank">Twitter</a>
+
+═══════════════════════════════════════════════════════════════════
+
+4. ADD YOUR FIRST PROJECT
+═══════════════════════════════════════════════════════════════════
+
+In projects.html, find the projects array (around line 370):
+
+Current code:
+─────────────
+const projects = [
+  {
+    id: 1,
+    title: "Interactive 3D Portfolio",
+    description: "A stunning 3D portfolio...",
+    ...
+  },
+
+To add a new project, add this to the array:
+──────────────────────────────────────────
+{
+  id: 9,
+  title: "My Amazing Project",
+  description: "This project helps users do X. Built with modern tech.",
+  category: "web",  // Options: web, mobile, ai, design
+  tags: ["React", "Node.js", "MongoDB"],
+  link: "https://github.com/your-username/my-project"
+}
+
+═══════════════════════════════════════════════════════════════════
+
+5. UPDATE YOUR SKILLS
+═══════════════════════════════════════════════════════════════════
+
+In skills.html, find a skill item (around line 320):
+
+Current code:
+─────────────
+<div class="skill-item">
+  <div class="skill-name">
+    <span>React.js</span>
+    <span class="skill-level">95%</span>
+  </div>
+  <div class="skill-bar">
+    <div class="skill-progress" style="width: 0%" data-width="95"></div>
+  </div>
+</div>
+
+To change the skill percentage, change both numbers:
+───────────────────────────────────────────────────
+<span class="skill-level">85%</span>  <!-- Change this -->
+<div class="skill-progress" style="width: 0%" data-width="85"></div>  <!-- And this -->
+
+To change the skill name:
+─────────────────────────
+<span>Your Skill Name</span>
+
+═══════════════════════════════════════════════════════════════════
+
+6. UPDATE YOUR BIO
+═══════════════════════════════════════════════════════════════════
+
+In about.html, find the bio section (around line 256):
+
+Current code:
+─────────────
+<h3>Who Am I?</h3>
+<p>I'm a passionate full-stack developer and creative technologist...</p>
+
+Replace with:
+─────────────
+<h3>Who Am I?</h3>
+<p>I'm a passionate [your profession] based in [your city]. 
+I specialize in [your specialties] and love building [what you love building].</p>
+
+<p>My journey started with [your story]. Over the years, I've developed 
+expertise in [your expertise]. But what truly excites me is [what excites you].</p>
+
+<p>When I'm not coding, you'll find me [your hobbies].</p>
+
+═══════════════════════════════════════════════════════════════════
+
+7. UPDATE LOCATION
+═══════════════════════════════════════════════════════════════════
+
+In contact.html, find location (around line 310):
+
+Current code:
+─────────────
+<div class="info-label">Location</div>
+<div class="info-content">
+  <p>Delhi, India</p>
+  <p style="font-size: 13px; color: var(--text-muted); margin-top: 5px;">
+    Open for remote work and collaborations
+  </p>
+</div>
+
+Replace with:
+─────────────
+<div class="info-label">Location</div>
+<div class="info-content">
+  <p>San Francisco, California</p>
+  <p style="font-size: 13px; color: var(--text-muted); margin-top: 5px;">
+    Open for remote work and collaborations
+  </p>
+</div>
+
+═══════════════════════════════════════════════════════════════════
+
+8. CHANGE COLORS
+═══════════════════════════════════════════════════════════════════
+
+In ANY HTML file, find the :root section (top of <style>):
+
+Current colors:
+───────────────
+:root {
+  --primary: #00ff88;      /* Bright green */
+  --secondary: #00d4ff;    /* Cyan */
+  --accent: #ff006e;       /* Magenta */
+  --accent2: #ffb703;      /* Gold */
+  --bg: #0a0f1f;          /* Dark background */
+  --bg-light: #1a1f35;    /* Light background */
+  --bg-lighter: #242d47;  /* Lighter background */
+  --text: #ffffff;        /* White text */
+  --text-muted: #b0b8c8;  /* Gray text */
+}
+
+Popular color combinations:
+
+Option A (Purple Theme):
+───────────────────────
+--primary: #a78bfa;      /* Purple */
+--secondary: #60a5fa;    /* Blue */
+--accent: #f472b6;       /* Pink */
+
+Option B (Red Theme):
+─────────────────────
+--primary: #ef4444;      /* Red */
+--secondary: #f97316;    /* Orange */
+--accent: #fbbf24;       /* Amber */
+
+Option C (Teal Theme):
+──────────────────────
+--primary: #06b6d4;      /* Cyan */
+--secondary: #10b981;    /* Green */
+--accent: #8b5cf6;       /* Purple */
+
+═══════════════════════════════════════════════════════════════════
+
+9. UPDATE STATISTICS (ABOUT PAGE)
+═══════════════════════════════════════════════════════════════════
+
+In about.html, find the stats section (around line 290):
+
+Current code:
+─────────────
+<div class="stat">
+  <div class="stat-number">5+</div>
+  <div class="stat-label">Years Experience</div>
+</div>
+
+Change to your stats:
+────────────────────
+<div class="stat">
+  <div class="stat-number">10+</div>
+  <div class="stat-label">Years Experience</div>
+</div>
+
+<div class="stat">
+  <div class="stat-number">150+</div>
+  <div class="stat-label">Projects Completed</div>
+</div>
+
+<div class="stat">
+  <div class="stat-number">50+</div>
+  <div class="stat-label">Happy Clients</div>
+</div>
+
+<div class="stat">
+  <div class="stat-number">20+</div>
+  <div class="stat-label">Skills Mastered</div>
+</div>
+
+═══════════════════════════════════════════════════════════════════
+
+10. UPDATE TIMELINE (ABOUT PAGE)
+═══════════════════════════════════════════════════════════════════
+
+In about.html, find timeline section (around line 340):
+
+Current code:
+─────────────
+<div class="timeline-item">
+  <div class="timeline-date">2019 - Present</div>
+  <h4>Senior Full-Stack Developer</h4>
+  <p>Leading development of scalable web applications...</p>
+</div>
+
+Add your timeline items:
+────────────────────────
+<div class="timeline-item">
+  <div class="timeline-date">2020 - Present</div>
+  <h4>Senior React Developer at TechCorp</h4>
+  <p>Leading frontend development of enterprise applications.</p>
+</div>
+
+<div class="timeline-item">
+  <div class="timeline-date">2018 - 2020</div>
+  <h4>Full Stack Developer at StartupXYZ</h4>
+  <p>Built and maintained web applications using MERN stack.</p>
+</div>
+
+<div class="timeline-item">
+  <div class="timeline-date">2016 - 2018</div>
+  <h4>Junior Developer at WebAgency</h4>
+  <p>Developed client websites and learned best practices.</p>
+</div>
+
+═══════════════════════════════════════════════════════════════════
+
+11. UPDATE CERTIFICATIONS (SKILLS PAGE)
+═══════════════════════════════════════════════════════════════════
+
+In skills.html, find certifications section (around line 590):
+
+Current code:
+─────────────
+<div class="cert-item">
+  <div class="cert-check">✓</div>
+  <div class="cert-content">
+    <h4>React Advanced Patterns - Udemy</h4>
+    <p>Mastered advanced React patterns...</p>
+  </div>
+</div>
+
+Add your certifications:
+────────────────────────
+<div class="cert-item">
+  <div class="cert-check">✓</div>
+  <div class="cert-content">
+    <h4>AWS Solutions Architect - Amazon</h4>
+    <p>Earned AWS SAA certification. Expertise in cloud architecture and deployment.</p>
+  </div>
+</div>
+
+═══════════════════════════════════════════════════════════════════
+
+12. UPDATE FAQ (CONTACT PAGE)
+═══════════════════════════════════════════════════════════════════
+
+In contact.html, find FAQ section (around line 420):
+
+Current code:
+─────────────
+<div class="faq-item">
+  <div class="faq-question">What's your typical response time?</div>
+  <div class="faq-answer">I try to respond within 24 hours...</div>
+</div>
+
+Add your FAQ items:
+───────────────────
+<div class="faq-item">
+  <div class="faq-question">What are your rates?</div>
+  <div class="faq-answer">Rates vary based on project scope and complexity. 
+  Contact me for a custom quote.</div>
+</div>
+
+<div class="faq-item">
+  <div class="faq-question">What's your tech stack?</div>
+  <div class="faq-answer">I work with React, Node.js, MongoDB, and AWS. 
+  Always happy to learn new technologies for the right project.</div>
+</div>
+
+═══════════════════════════════════════════════════════════════════
+
+QUICK REFERENCE - FILE LOCATIONS
+═══════════════════════════════════════════════════════════════════
+
+Content to Update          File              Line ~
+─────────────────────────  ───────────────   ─────
+Your Name                  index.html        225
+Navigation Links           all pages         Header
+Hero Subtitle              index.html        226
+Featured Projects          index.html        240
+Bio Text                   about.html        256
+Statistics                 about.html        290
+Timeline Items             about.html        340
+Projects List              projects.html     370
+Skills                     skills.html       320-400
+Tools Grid                 skills.html       470
+Certifications             skills.html       590
+Email Address              contact.html      304
+Location                   contact.html      310
+Social Links               contact.html      320+
+FAQ Items                  contact.html      420
+Footer Links               all pages         Footer
+
+═══════════════════════════════════════════════════════════════════
+
+TESTING AFTER CHANGES
+═══════════════════════════════════════════════════════════════════
+
+After making changes:
+1. Save the file (Ctrl+S)
+2. Refresh browser (Ctrl+R or Cmd+R)
+3. Test on mobile (F12 → Toggle device toolbar)
+4. Check all links work
+5. Verify no typos or broken formatting
+
+═══════════════════════════════════════════════════════════════════
+
+Need more examples? Check the full files to see the complete code!
+All content is clearly labeled and easy to find.
+
+Happy customizing! 🚀
