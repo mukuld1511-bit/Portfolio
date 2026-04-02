@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Mukul's Skills — Full Stack Development, WebGL, Three.js, AI/ML, and more. See my technical expertise and tools.">
+  <title>Skills · MUKUL</title>
+
+  <script src="https://unpkg.com/three@0.152.2/build/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@100;200;300;400;500;600;700;800;900&family=Space+Mono:wght@400;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --primary: #00ff88; --primary-dim: rgba(0,255,136,0.15); --secondary: #00d4ff; --accent: #ff006e;
+      --accent2: #a855f7; --accent3: #ffb703; --bg: #050816; --bg-card: rgba(12,15,30,0.6);
+      --text: #e4e8f1; --text-muted: #7a839b;
+      --font-display: 'Outfit', sans-serif; --font-mono: 'Space Mono', 'JetBrains Mono', monospace;
+      --border-glass: 1px solid rgba(255,255,255,0.06); --radius: 16px;
+    }
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{background:var(--bg);color:var(--text);font-family:var(--font-display);line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+
+    #three-bg{position:fixed;inset:0;z-index:0}
+    .scanlines{position:fixed;inset:0;z-index:1;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0,rgba(255,255,255,0.008) 1px,transparent 2px)}
+    .orb{position:fixed;border-radius:50%;filter:blur(80px);pointer-events:none;z-index:1;animation:orbFloat 20s ease-in-out infinite}
+    .orb-1{width:500px;height:500px;background:rgba(168,85,247,0.06);top:20%;left:-10%}
+    .orb-2{width:400px;height:400px;background:rgba(0,255,136,0.04);bottom:-10%;right:10%;animation-delay:-8s}
+    @keyframes orbFloat{0%,100%{transform:translate(0,0) scale(1)}25%{transform:translate(30px,-40px) scale(1.05)}50%{transform:translate(-20px,20px) scale(0.95)}75%{transform:translate(40px,30px) scale(1.02)}}
+
+    /* Nav */
+    nav{display:flex;justify-content:space-between;align-items:center;padding:20px 48px;position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(5,8,22,0.6);backdrop-filter:blur(20px) saturate(1.4);border-bottom:var(--border-glass);transition:all 0.4s cubic-bezier(0.16,1,0.3,1)}
+    nav.scrolled{padding:14px 48px;background:rgba(5,8,22,0.85);box-shadow:0 4px 30px rgba(0,0,0,0.3)}
+    .logo{font-size:24px;font-weight:800;letter-spacing:6px;text-transform:uppercase;cursor:pointer;text-decoration:none}
+    .logo-text{background:linear-gradient(135deg,var(--primary),var(--secondary));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .logo-dot{display:inline-block;width:8px;height:8px;background:var(--accent);border-radius:50%;margin-left:2px;animation:pulse 2s ease-in-out infinite;vertical-align:super}
+    @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.5;transform:scale(0.8)}}
+    .nav-links{display:flex;gap:8px;list-style:none;align-items:center}
+    .nav-links a{color:var(--text-muted);text-decoration:none;font-size:11px;letter-spacing:2.5px;text-transform:uppercase;font-family:var(--font-mono);padding:8px 16px;border-radius:8px;transition:all 0.3s ease}
+    .nav-links a:hover,.nav-links a.active{color:var(--primary);background:var(--primary-dim)}
+    .nav-cta{background:linear-gradient(135deg,var(--primary),var(--secondary))!important;color:var(--bg)!important;font-weight:700!important;padding:10px 20px!important;border-radius:10px!important}
+
+    .page-content{position:relative;z-index:2}
+    .container{max-width:1300px;margin:0 auto;padding:0 48px}
+
+    .page-header{padding:160px 0 60px;text-align:center}
+    .page-header h1{font-size:clamp(42px,6vw,72px);font-weight:900;letter-spacing:-2px;margin-bottom:16px}
+    .highlight{background:linear-gradient(135deg,var(--primary),var(--secondary));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .page-header .subtitle{color:var(--text-muted);font-size:18px;max-width:600px;margin:0 auto}
+    .section-label{font-family:var(--font-mono);font-size:11px;letter-spacing:4px;text-transform:uppercase;color:var(--secondary);display:inline-flex;align-items:center;gap:12px;margin-bottom:12px}
+    .section-label::before{content:'';width:24px;height:1px;background:var(--secondary)}
+    .section-title{font-size:clamp(32px,4vw,48px);font-weight:800;color:var(--text);letter-spacing:-1px;margin-bottom:48px}
+
+    /* Skills categories */
+    .skills-section{padding:60px 0 100px}
+
+    .skill-category{margin-bottom:60px}
+    .skill-category-header{display:flex;align-items:center;gap:16px;margin-bottom:28px}
+    .skill-category-icon{width:48px;height:48px;background:var(--bg-card);backdrop-filter:blur(10px);border:var(--border-glass);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px}
+    .skill-category-title{font-size:22px;font-weight:700;color:var(--text)}
+
+    .skill-bars{display:flex;flex-direction:column;gap:20px}
+
+    .skill-item{background:var(--bg-card);backdrop-filter:blur(20px);border:var(--border-glass);border-radius:12px;padding:20px 24px;transition:all 0.3s ease}
+    .skill-item:hover{border-color:rgba(0,255,136,0.15);box-shadow:0 4px 20px rgba(0,0,0,0.2)}
+
+    .skill-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+    .skill-name{font-size:14px;font-weight:600;color:var(--text);letter-spacing:0.5px}
+    .skill-percent{font-family:var(--font-mono);font-size:12px;color:var(--primary);font-weight:700}
+
+    .skill-bar-track{width:100%;height:6px;background:rgba(255,255,255,0.04);border-radius:3px;overflow:hidden;position:relative}
+    .skill-bar-fill{height:100%;border-radius:3px;width:0;transition:width 1.5s cubic-bezier(0.16,1,0.3,1);position:relative}
+    .skill-bar-fill::after{content:'';position:absolute;right:0;top:-2px;width:10px;height:10px;border-radius:50%;background:inherit;box-shadow:0 0 12px currentColor;opacity:0.8}
+
+    .skill-bar-fill.green{background:linear-gradient(90deg,var(--primary),#00d4ff);color:var(--primary)}
+    .skill-bar-fill.cyan{background:linear-gradient(90deg,var(--secondary),#a855f7);color:var(--secondary)}
+    .skill-bar-fill.purple{background:linear-gradient(90deg,var(--accent2),var(--accent));color:var(--accent2)}
+    .skill-bar-fill.gold{background:linear-gradient(90deg,var(--accent3),var(--accent));color:var(--accent3)}
+
+    /* Tools grid */
+    .tools-section{padding:60px 0}
+    .tools-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
+
+    .tool-card{background:var(--bg-card);backdrop-filter:blur(20px);border:var(--border-glass);border-radius:12px;padding:24px 16px;text-align:center;transition:all 0.35s cubic-bezier(0.16,1,0.3,1);cursor:default}
+    .tool-card:hover{border-color:rgba(0,255,136,0.2);transform:translateY(-6px);box-shadow:0 12px 40px rgba(0,0,0,0.3),0 0 20px rgba(0,255,136,0.05)}
+    .tool-icon{font-size:32px;margin-bottom:12px;display:block}
+    .tool-name{font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px}
+    .tool-desc{font-family:var(--font-mono);font-size:10px;color:var(--text-muted);letter-spacing:0.5px}
+
+    /* Certs */
+    .certs-section{padding:60px 0 100px}
+    .certs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
+    .cert-card{background:var(--bg-card);backdrop-filter:blur(20px);border:var(--border-glass);border-radius:var(--radius);padding:28px;display:flex;align-items:flex-start;gap:16px;transition:all 0.3s ease}
+    .cert-card:hover{border-color:rgba(0,255,136,0.15);transform:translateY(-3px)}
+    .cert-icon{width:40px;height:40px;background:var(--primary-dim);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;color:var(--primary)}
+    .cert-info h4{font-size:15px;font-weight:600;color:var(--text);margin-bottom:4px}
+    .cert-info p{font-size:13px;color:var(--text-muted)}
+    .cert-info .cert-date{font-family:var(--font-mono);font-size:11px;color:var(--secondary);margin-top:6px;letter-spacing:1px}
+
+    .reveal{opacity:0;transform:translateY(40px);transition:all 0.8s cubic-bezier(0.16,1,0.3,1)}
+    .reveal.visible{opacity:1;transform:translateY(0)}
+
+    footer{border-top:var(--border-glass);padding:48px;position:relative;z-index:2}
+    .footer-inner{max-width:1300px;margin:0 auto;display:flex;justify-content:space-between;align-items:center}
+    .footer-left{font-family:var(--font-mono);font-size:12px;color:var(--text-muted)}
+    .footer-links{display:flex;gap:24px}
+    .footer-links a{color:var(--text-muted);text-decoration:none;font-family:var(--font-mono);font-size:12px;transition:color 0.3s}
+    .footer-links a:hover{color:var(--primary)}
+
+    ::-webkit-scrollbar{width:6px}
+    ::-webkit-scrollbar-track{background:var(--bg)}
+    ::-webkit-scrollbar-thumb{background:rgba(0,255,136,0.2);border-radius:3px}
+
+    @media(max-width:768px){
+      nav{padding:16px 20px}
+      .nav-links{gap:4px}
+      .nav-links a{font-size:10px;padding:6px 10px}
+      .container{padding:0 20px}
+      .tools-grid{grid-template-columns:repeat(3,1fr)}
+      .certs-grid{grid-template-columns:1fr}
+      .footer-inner{flex-direction:column;gap:20px;text-align:center}
+    }
+  </style>
+</head>
+<body>
+  <canvas id="three-bg"></canvas>
+  <div class="scanlines"></div>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <nav id="navbar">
+    <a href="index.html" class="logo"><span class="logo-text">MUKUL</span><span class="logo-dot"></span></a>
+    <ul class="nav-links">
+      <li><a href="index.html" class="nav-link" data-page="home">Home</a></li>
+      <li><a href="about.html" class="nav-link" data-page="about">About</a></li>
+      <li><a href="projects.html" class="nav-link" data-page="projects">Projects</a></li>
+      <li><a href="skills.html" class="nav-link active" data-page="skills">Skills</a></li>
+      <li><a href="handtracking.html" class="nav-link" data-page="handtracking">✋ Hand Track</a></li>
+      <li><a href="contact.html" class="nav-cta" data-page="contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <div class="page-content">
+    <div class="container">
+      <div class="page-header">
+        <span class="section-label">Technical Arsenal</span>
+        <h1>My <span class="highlight">Skills</span></h1>
+        <p class="subtitle">Technologies, frameworks, and tools I use to bring ideas to life.</p>
+      </div>
+
+      <section class="skills-section">
+        <!-- Frontend -->
+        <div class="skill-category reveal">
+          <div class="skill-category-header">
+            <div class="skill-category-icon">🎨</div>
+            <div class="skill-category-title">Frontend Development</div>
+          </div>
+          <div class="skill-bars">
+            <div class="skill-item">
+              <div class="skill-header"><span class="skill-name">React / Next.js</span><span class="skill-percent">95%</span></div>
+              <div class="skill-bar-track"><div class="skill-bar-fill green" data-width="95"></div></div>
+            </div>
+            <div class="skill-item">
+              <div class="skill-header"><span class="skill-name">TypeScript / JavaScript</span><span class="skill-percent">92%</span></div>
+              <div class="skill-bar-track"><div class="skill-bar-fill green" data-width="92"></div></div>
+            </div>
+            <div class="skill-item">
+              <div class="skill-header"><span class="skill-name">Three.js / WebGL</span><span class="skill-percent">88%</span></div>
+              <div class="skill-bar-track"><div class="skill-bar-fill green" data-width="88"></div></div>
+            </div>
+            <div class="skill-item">
+              <div class="skill-header"><span class="skill-name">CSS / GSAP Animations</span><span class="skill-percent">90%</span></div>
+              <div class="skill-bar-track"><div class="skill-bar-fill green" data-width="90"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Backend -->
+        <div class="skill-category reveal">
+          <div class="skill-category-header">
+            <div class="skill-category-icon">⚙️</div>
+            <div class="skill-category-title">Backend Development</div>
+          </div>
+          <div class="skill-bars">
+            <div class="skill-item">
+              <div class="skill-header"><span class="skill-name">Node.js / Express</span><span class="skill-percent">90%</span></div>
+              <div class="skill-bar-track"><div class="skill-bar-fill cyan" data-width="90"></div></div>
+            </div>
+            <div class="skill-item">
+              <div class="skill-header"><span class="skill-name">Python / FastAPI</span><span class="skill-percent">85%</span></div>
+              <div class="skill-bar-track"><div class="skill-bar-fill cyan" data-width="85"></div></div>
+            </div>
+            <div class="skill-item">
+              <div class="skill-header"><span class="skill-name">MongoDB / PostgreSQL</span><span class="skill-percent">87%</span></div>
+              <div class="skill-bar-track"><div class="skill-bar-fill cyan" data-width="87"></div></div>
+            </div>
+            <div class="skill-item">
+              <div class="skill-header"><span class="skill-name">REST APIs / GraphQL</span><span class="skill-percent">88%</span></div>
+              <div class="skill-bar-track"><div class="skill-bar-fill cyan" data-width="88"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI & Creative -->
+        <div class="skill-category reveal">
+          <div class="skill-category-header">
+            <div class="skill-category-icon">🤖</div>
+            <div class="skill-category-title">AI & Creative Tech</div>
+          </div>
+          <div class="skill-bars">
+            <div class="skill-item">
+              <div class="skill-header"><span class="skill-name">TensorFlow / PyTorch</span><span class="skill-percent">78%</span></div>
+              <div class="skill-bar-track"><div class="skill-bar-fill purple" data-width="78"></div></div>
+            </div>
+            <div class="skill-item">
+              <div class="skill-header"><span class="skill-name">MediaPipe / Hand Tracking</span><span class="skill-percent">82%</span></div>
+              <div class="skill-bar-track"><div class="skill-bar-fill purple" data-width="82"></div></div>
+            </div>
+            <div class="skill-item">
+              <div class="skill-header"><span class="skill-name">Computer Vision</span><span class="skill-percent">75%</span></div>
+              <div class="skill-bar-track"><div class="skill-bar-fill purple" data-width="75"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- DevOps -->
+        <div class="skill-category reveal">
+          <div class="skill-category-header">
+            <div class="skill-category-icon">☁️</div>
+            <div class="skill-category-title">DevOps & Cloud</div>
+          </div>
+          <div class="skill-bars">
+            <div class="skill-item">
+              <div class="skill-header"><span class="skill-name">Docker / Kubernetes</span><span class="skill-percent">80%</span></div>
+              <div class="skill-bar-track"><div class="skill-bar-fill gold" data-width="80"></div></div>
+            </div>
+            <div class="skill-item">
+              <div class="skill-header"><span class="skill-name">AWS / GCP</span><span class="skill-percent">76%</span></div>
+              <div class="skill-bar-track"><div class="skill-bar-fill gold" data-width="76"></div></div>
+            </div>
+            <div class="skill-item">
+              <div class="skill-header"><span class="skill-name">CI/CD / Git</span><span class="skill-percent">90%</span></div>
+              <div class="skill-bar-track"><div class="skill-bar-fill gold" data-width="90"></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tools -->
+      <section class="tools-section">
+        <span class="section-label reveal">Toolkit</span>
+        <h2 class="section-title reveal">Tools & <span class="highlight">Technologies</span></h2>
+        <div class="tools-grid">
+          <div class="tool-card reveal"><span class="tool-icon">⚛️</span><div class="tool-name">React</div><div class="tool-desc">UI Library</div></div>
+          <div class="tool-card reveal"><span class="tool-icon">🔺</span><div class="tool-name">Three.js</div><div class="tool-desc">3D Graphics</div></div>
+          <div class="tool-card reveal"><span class="tool-icon">🟢</span><div class="tool-name">Node.js</div><div class="tool-desc">Runtime</div></div>
+          <div class="tool-card reveal"><span class="tool-icon">🐍</span><div class="tool-name">Python</div><div class="tool-desc">AI / Backend</div></div>
+          <div class="tool-card reveal"><span class="tool-icon">🍃</span><div class="tool-name">MongoDB</div><div class="tool-desc">Database</div></div>
+          <div class="tool-card reveal"><span class="tool-icon">🐳</span><div class="tool-name">Docker</div><div class="tool-desc">Containers</div></div>
+          <div class="tool-card reveal"><span class="tool-icon">🎨</span><div class="tool-name">Figma</div><div class="tool-desc">Design</div></div>
+          <div class="tool-card reveal"><span class="tool-icon">🔧</span><div class="tool-name">VS Code</div><div class="tool-desc">IDE</div></div>
+          <div class="tool-card reveal"><span class="tool-icon">✋</span><div class="tool-name">MediaPipe</div><div class="tool-desc">Hand Track</div></div>
+          <div class="tool-card reveal"><span class="tool-icon">🧠</span><div class="tool-name">TensorFlow</div><div class="tool-desc">ML Framework</div></div>
+          <div class="tool-card reveal"><span class="tool-icon">⚡</span><div class="tool-name">Vite</div><div class="tool-desc">Build Tool</div></div>
+          <div class="tool-card reveal"><span class="tool-icon">🌊</span><div class="tool-name">GSAP</div><div class="tool-desc">Animation</div></div>
+        </div>
+      </section>
+
+      <!-- Certifications -->
+      <section class="certs-section">
+        <span class="section-label reveal">Credentials</span>
+        <h2 class="section-title reveal">Certifications & <span class="highlight">Achievements</span></h2>
+        <div class="certs-grid">
+          <div class="cert-card reveal">
+            <div class="cert-icon">🏆</div>
+            <div class="cert-info">
+              <h4>AWS Certified Cloud Practitioner</h4>
+              <p>Amazon Web Services cloud fundamentals certification.</p>
+              <div class="cert-date">2023</div>
+            </div>
+          </div>
+          <div class="cert-card reveal">
+            <div class="cert-icon">🎓</div>
+            <div class="cert-info">
+              <h4>Google Professional Cloud Developer</h4>
+              <p>GCP cloud-native application development certification.</p>
+              <div class="cert-date">2023</div>
+            </div>
+          </div>
+          <div class="cert-card reveal">
+            <div class="cert-icon">🧠</div>
+            <div class="cert-info">
+              <h4>TensorFlow Developer Certificate</h4>
+              <p>Machine learning and deep learning with TensorFlow.</p>
+              <div class="cert-date">2022</div>
+            </div>
+          </div>
+          <div class="cert-card reveal">
+            <div class="cert-icon">🏅</div>
+            <div class="cert-info">
+              <h4>Meta Front-End Developer</h4>
+              <p>Professional certificate in frontend development.</p>
+              <div class="cert-date">2022</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-left">© 2024 Mukul · Crafted with code & creativity</div>
+      <div class="footer-links">
+        <a href="https://github.com" target="_blank">GitHub</a>
+        <a href="https://linkedin.com" target="_blank">LinkedIn</a>
+        <a href="https://twitter.com" target="_blank">Twitter</a>
+        <a href="mailto:hello@mukul.dev">Email</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Three.js DNA helix background
+    (function() {
+      const canvas = document.getElementById('three-bg');
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+      camera.position.z = 8;
+
+      // DNA helix particles
+      const helixCount = 200;
+      const helixPositions = new Float32Array(helixCount * 3);
+      const helixColors = new Float32Array(helixCount * 3);
+
+      for (let i = 0; i < helixCount; i++) {
+        const t = (i / helixCount) * Math.PI * 8;
+        const strand = i % 2 === 0 ? 1 : -1;
+        helixPositions[i * 3] = Math.cos(t) * 2 * strand;
+        helixPositions[i * 3 + 1] = (i / helixCount) * 16 - 8;
+        helixPositions[i * 3 + 2] = Math.sin(t) * 2 * strand;
+        helixColors[i * 3] = strand > 0 ? 0 : 0.66;
+        helixColors[i * 3 + 1] = strand > 0 ? 1 : 0.33;
+        helixColors[i * 3 + 2] = strand > 0 ? 0.53 : 0.97;
+      }
+
+      const helixGeo = new THREE.BufferGeometry();
+      helixGeo.setAttribute('position', new THREE.BufferAttribute(helixPositions, 3));
+      helixGeo.setAttribute('color', new THREE.BufferAttribute(helixColors, 3));
+      const helixMat = new THREE.PointsMaterial({ size: 0.08, vertexColors: true, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending });
+      const helix = new THREE.Points(helixGeo, helixMat);
+      scene.add(helix);
+
+      // Background stars
+      const starCount = 1500;
+      const starPos = new Float32Array(starCount * 3);
+      for (let i = 0; i < starCount; i++) {
+        starPos[i*3] = (Math.random()-0.5)*30;
+        starPos[i*3+1] = (Math.random()-0.5)*30;
+        starPos[i*3+2] = (Math.random()-0.5)*30;
+      }
+      const starGeo = new THREE.BufferGeometry();
+      starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+      scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ size: 0.015, color: 0x00d4ff, transparent: true, opacity: 0.3, blending: THREE.AdditiveBlending })));
+
+      function animate() {
+        requestAnimationFrame(animate);
+        const t = performance.now() * 0.001;
+        helix.rotation.y = t * 0.15;
+        helix.position.y = Math.sin(t * 0.3) * 0.5;
+        renderer.render(scene, camera);
+      }
+      animate();
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+    })();
+
+    gsap.registerPlugin(ScrollTrigger);
+
+    // Reveals
+    document.querySelectorAll('.reveal').forEach(el => {
+      ScrollTrigger.create({
+        trigger: el,
+        start: 'top 88%',
+        onEnter: () => gsap.to(el, { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out' }),
+      });
+    });
+
+    // Skill bars
+    document.querySelectorAll('.skill-bar-fill').forEach(bar => {
+      ScrollTrigger.create({
+        trigger: bar,
+        start: 'top 90%',
+        onEnter: () => {
+          gsap.to(bar, { width: bar.dataset.width + '%', duration: 1.5, ease: 'power3.out', delay: 0.2 });
+        },
+        once: true,
+      });
+    });
+
+    // Nav
+    window.addEventListener('scroll', () => document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50));
+    function setActiveNav() {
+      const p = window.location.pathname.split('/').pop() || 'index.html';
+      document.querySelectorAll('.nav-link').forEach(l => l.classList.toggle('active', l.getAttribute('href') === p));
+    }
+    setActiveNav();
+  </script>
+</body>
+</html>

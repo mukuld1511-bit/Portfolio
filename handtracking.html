@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Mukul's Hand Tracking System — Real-time gesture-controlled 3D interface powered by MediaPipe and Three.js WebGL.">
+  <title>Hand Tracking · MUKUL</title>
+
+  <script src="https://unpkg.com/three@0.152.2/build/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@100;200;300;400;500;600;700;800;900&family=Space+Mono:wght@400;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --primary: #00ff88; --primary-dim: rgba(0,255,136,0.15); --secondary: #00d4ff; --accent: #ff006e;
+      --accent2: #a855f7; --accent3: #ffb703; --bg: #050816; --bg-card: rgba(12,15,30,0.6);
+      --text: #e4e8f1; --text-muted: #7a839b;
+      --font-display: 'Outfit', sans-serif; --font-mono: 'Space Mono', 'JetBrains Mono', monospace;
+      --border-glass: 1px solid rgba(255,255,255,0.06); --radius: 16px;
+    }
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{background:var(--bg);color:var(--text);font-family:var(--font-display);line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+
+    .scanlines{position:fixed;inset:0;z-index:1;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0,rgba(255,255,255,0.008) 1px,transparent 2px)}
+
+    /* Nav */
+    nav{display:flex;justify-content:space-between;align-items:center;padding:20px 48px;position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(5,8,22,0.6);backdrop-filter:blur(20px) saturate(1.4);border-bottom:var(--border-glass);transition:all 0.4s cubic-bezier(0.16,1,0.3,1)}
+    nav.scrolled{padding:14px 48px;background:rgba(5,8,22,0.85);box-shadow:0 4px 30px rgba(0,0,0,0.3)}
+    .logo{font-size:24px;font-weight:800;letter-spacing:6px;text-transform:uppercase;cursor:pointer;text-decoration:none}
+    .logo-text{background:linear-gradient(135deg,var(--primary),var(--secondary));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .logo-dot{display:inline-block;width:8px;height:8px;background:var(--accent);border-radius:50%;margin-left:2px;animation:pulse 2s ease-in-out infinite;vertical-align:super}
+    @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.5;transform:scale(0.8)}}
+    .nav-links{display:flex;gap:8px;list-style:none;align-items:center}
+    .nav-links a{color:var(--text-muted);text-decoration:none;font-size:11px;letter-spacing:2.5px;text-transform:uppercase;font-family:var(--font-mono);padding:8px 16px;border-radius:8px;transition:all 0.3s ease}
+    .nav-links a:hover,.nav-links a.active{color:var(--primary);background:var(--primary-dim)}
+    .nav-cta{background:linear-gradient(135deg,var(--primary),var(--secondary))!important;color:var(--bg)!important;font-weight:700!important;padding:10px 20px!important;border-radius:10px!important}
+
+    /* ── Main Layout ── */
+    .ht-app{display:flex;flex-direction:column;min-height:100vh;padding-top:80px;position:relative;z-index:2}
+
+    /* ── Header ── */
+    .ht-header{text-align:center;padding:40px 48px 20px}
+    .ht-badge{display:inline-flex;align-items:center;gap:10px;padding:8px 20px;background:var(--bg-card);backdrop-filter:blur(10px);border:var(--border-glass);border-radius:50px;font-family:var(--font-mono);font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--accent3);margin-bottom:20px}
+    .ht-badge .pulse-dot{width:8px;height:8px;background:var(--accent);border-radius:50%;animation:pulse 1.5s ease-in-out infinite}
+    .ht-header h1{font-size:clamp(36px,5vw,56px);font-weight:900;letter-spacing:-2px;margin-bottom:12px}
+    .highlight{background:linear-gradient(135deg,var(--primary),var(--secondary));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .ht-header p{color:var(--text-muted);font-size:16px;max-width:650px;margin:0 auto}
+
+    /* ── Main Arena ── */
+    .ht-arena{flex:1;display:grid;grid-template-columns:1fr 320px;gap:24px;padding:24px 48px;max-width:1500px;margin:0 auto;width:100%}
+
+    /* ── 3D Canvas Area ── */
+    .ht-canvas-wrap{position:relative;background:var(--bg-card);backdrop-filter:blur(20px);border:var(--border-glass);border-radius:20px;overflow:hidden;min-height:500px}
+    #ht-three-canvas{width:100%!important;height:100%!important;display:block}
+    
+    /* Camera feed overlay */
+    .camera-feed{position:absolute;bottom:20px;left:20px;width:200px;height:150px;border-radius:12px;overflow:hidden;border:2px solid rgba(0,255,136,0.3);box-shadow:0 8px 32px rgba(0,0,0,0.5);z-index:10;background:#000}
+    .camera-feed video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+    .camera-feed canvas{position:absolute;inset:0;width:100%;height:100%;transform:scaleX(-1)}
+    .camera-feed-label{position:absolute;top:8px;left:8px;font-family:var(--font-mono);font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--primary);background:rgba(0,0,0,0.6);padding:3px 8px;border-radius:4px;display:flex;align-items:center;gap:6px;z-index:11}
+    .camera-feed-label .rec-dot{width:6px;height:6px;background:var(--accent);border-radius:50%;animation:pulse 1s ease-in-out infinite}
+
+    /* HUD overlays */
+    .hud-overlay{position:absolute;pointer-events:none;z-index:5}
+    .hud-tl{top:20px;left:20px}
+    .hud-tr{top:20px;right:20px}
+    .hud-br{bottom:20px;right:20px}
+
+    .hud-box{background:rgba(5,8,22,0.7);backdrop-filter:blur(10px);border:var(--border-glass);border-radius:10px;padding:12px 16px;font-family:var(--font-mono);font-size:11px}
+    .hud-label{color:var(--secondary);letter-spacing:2px;text-transform:uppercase;font-size:9px;margin-bottom:4px}
+    .hud-value{color:var(--primary);font-size:16px;font-weight:700}
+    .hud-value.large{font-size:24px}
+
+    /* Gesture display */
+    .gesture-display{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:6;text-align:center;opacity:0;transition:opacity 0.3s}
+    .gesture-display.visible{opacity:1}
+    .gesture-emoji{font-size:80px;filter:drop-shadow(0 0 30px rgba(0,255,136,0.5));animation:gestureFloat 2s ease-in-out infinite}
+    .gesture-name{font-family:var(--font-mono);font-size:14px;letter-spacing:3px;text-transform:uppercase;color:var(--primary);margin-top:10px;text-shadow:0 0 20px rgba(0,255,136,0.5)}
+    @keyframes gestureFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+
+    /* ── Sidebar ── */
+    .ht-sidebar{display:flex;flex-direction:column;gap:16px}
+
+    .sidebar-card{background:var(--bg-card);backdrop-filter:blur(20px);border:var(--border-glass);border-radius:var(--radius);padding:20px;transition:all 0.3s ease}
+    .sidebar-card:hover{border-color:rgba(0,255,136,0.12)}
+    .sidebar-card h3{font-size:14px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+    .sidebar-card h3 .icon{font-size:18px}
+
+    /* Status */
+    .status-item{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.03)}
+    .status-item:last-child{border:none}
+    .status-label{font-family:var(--font-mono);font-size:11px;color:var(--text-muted);letter-spacing:1px}
+    .status-value{font-family:var(--font-mono);font-size:12px;font-weight:700}
+    .status-value.on{color:var(--primary)}
+    .status-value.off{color:var(--accent)}
+    .status-value.warn{color:var(--accent3)}
+
+    /* Start button */
+    .start-btn{width:100%;padding:16px;background:linear-gradient(135deg,var(--primary),var(--secondary));color:var(--bg);border:none;border-radius:12px;font-family:var(--font-mono);font-size:13px;letter-spacing:2px;text-transform:uppercase;font-weight:700;cursor:pointer;transition:all 0.35s cubic-bezier(0.16,1,0.3,1);display:flex;align-items:center;justify-content:center;gap:10px}
+    .start-btn:hover{box-shadow:0 0 40px rgba(0,255,136,0.3);transform:translateY(-2px)}
+    .start-btn.active{background:linear-gradient(135deg,var(--accent),#ff4488)}
+    .start-btn:disabled{opacity:0.5;cursor:not-allowed}
+
+    /* Gesture list */
+    .gesture-list{display:flex;flex-direction:column;gap:8px}
+    .gesture-item{display:flex;align-items:center;gap:12px;padding:10px 12px;background:rgba(255,255,255,0.02);border-radius:10px;transition:all 0.3s ease}
+    .gesture-item.detected{background:var(--primary-dim);border:1px solid rgba(0,255,136,0.2)}
+    .gesture-item .g-icon{font-size:22px;width:36px;text-align:center}
+    .gesture-item .g-info{flex:1}
+    .gesture-item .g-name{font-size:12px;font-weight:600;color:var(--text)}
+    .gesture-item .g-desc{font-size:10px;color:var(--text-muted);font-family:var(--font-mono);letter-spacing:0.5px}
+
+    /* Hand skeleton display */
+    .hand-skeleton{width:100%;aspect-ratio:1;background:rgba(5,8,22,0.5);border-radius:12px;border:var(--border-glass);position:relative;overflow:hidden}
+    #skeletonCanvas{width:100%;height:100%}
+
+    /* Finger indicators */
+    .finger-indicators{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:12px}
+    .finger-dot{text-align:center}
+    .finger-dot .dot{width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,0.05);border:2px solid rgba(255,255,255,0.1);margin:0 auto 4px;transition:all 0.2s ease}
+    .finger-dot .dot.up{background:var(--primary-dim);border-color:var(--primary);box-shadow:0 0 12px rgba(0,255,136,0.3)}
+    .finger-dot .label{font-family:var(--font-mono);font-size:8px;color:var(--text-muted);letter-spacing:1px;text-transform:uppercase}
+
+    /* Instructions overlay */
+    .instructions-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:20;background:rgba(5,8,22,0.85);backdrop-filter:blur(10px);transition:opacity 0.5s}
+    .instructions-overlay.hidden{opacity:0;pointer-events:none}
+    .instructions-inner{text-align:center;max-width:500px;padding:40px}
+    .instructions-inner .big-icon{font-size:80px;margin-bottom:24px;display:block;animation:gestureFloat 3s ease-in-out infinite}
+    .instructions-inner h2{font-size:28px;font-weight:800;margin-bottom:12px}
+    .instructions-inner p{color:var(--text-muted);font-size:15px;line-height:1.7;margin-bottom:28px}
+    .instructions-inner .start-tracking-btn{padding:16px 40px;background:linear-gradient(135deg,var(--primary),var(--secondary));color:var(--bg);border:none;border-radius:14px;font-family:var(--font-mono);font-size:14px;letter-spacing:2px;text-transform:uppercase;font-weight:700;cursor:pointer;transition:all 0.35s;display:inline-flex;align-items:center;gap:10px}
+    .instructions-inner .start-tracking-btn:hover{box-shadow:0 0 50px rgba(0,255,136,0.4);transform:translateY(-3px) scale(1.02)}
+    .demo-gestures{display:flex;gap:20px;justify-content:center;margin-bottom:32px}
+    .demo-gesture{text-align:center}
+    .demo-gesture .emoji{font-size:36px;margin-bottom:6px;display:block}
+    .demo-gesture .label{font-family:var(--font-mono);font-size:10px;color:var(--text-muted);letter-spacing:1px}
+
+    /* Footer */
+    footer{border-top:var(--border-glass);padding:32px 48px;position:relative;z-index:2}
+    .footer-inner{max-width:1300px;margin:0 auto;display:flex;justify-content:space-between;align-items:center}
+    .footer-left{font-family:var(--font-mono);font-size:12px;color:var(--text-muted)}
+    .footer-links{display:flex;gap:24px}
+    .footer-links a{color:var(--text-muted);text-decoration:none;font-family:var(--font-mono);font-size:12px;transition:color 0.3s}
+    .footer-links a:hover{color:var(--primary)}
+
+    ::-webkit-scrollbar{width:6px}
+    ::-webkit-scrollbar-track{background:var(--bg)}
+    ::-webkit-scrollbar-thumb{background:rgba(0,255,136,0.2);border-radius:3px}
+
+    @media(max-width:1024px){
+      .ht-arena{grid-template-columns:1fr;max-width:800px}
+      .ht-canvas-wrap{min-height:400px}
+    }
+    @media(max-width:768px){
+      nav{padding:16px 20px}
+      .nav-links{gap:4px}
+      .nav-links a{font-size:9px;padding:6px 8px;letter-spacing:1.5px}
+      .ht-header{padding:30px 20px 15px}
+      .ht-arena{padding:16px 20px}
+      .camera-feed{width:140px;height:105px}
+      .footer-inner{flex-direction:column;gap:16px;text-align:center}
+    }
+  </style>
+</head>
+<body>
+  <div class="scanlines"></div>
+
+  <nav id="navbar">
+    <a href="index.html" class="logo"><span class="logo-text">MUKUL</span><span class="logo-dot"></span></a>
+    <ul class="nav-links">
+      <li><a href="index.html" class="nav-link" data-page="home">Home</a></li>
+      <li><a href="about.html" class="nav-link" data-page="about">About</a></li>
+      <li><a href="projects.html" class="nav-link" data-page="projects">Projects</a></li>
+      <li><a href="skills.html" class="nav-link" data-page="skills">Skills</a></li>
+      <li><a href="handtracking.html" class="nav-link active" data-page="handtracking">✋ Hand Track</a></li>
+      <li><a href="contact.html" class="nav-cta" data-page="contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <div class="ht-app">
+    <div class="ht-header">
+      <div class="ht-badge"><span class="pulse-dot"></span> Experimental · WebGL + MediaPipe</div>
+      <h1>Hand <span class="highlight">Tracking</span> System</h1>
+      <p>Real-time gesture recognition powering an interactive 3D environment. Move your hands to control the scene.</p>
+    </div>
+
+    <div class="ht-arena">
+      <!-- 3D Scene -->
+      <div class="ht-canvas-wrap" id="canvasWrap">
+        <canvas id="ht-three-canvas"></canvas>
+
+        <!-- Instructions overlay -->
+        <div class="instructions-overlay" id="instructionsOverlay">
+          <div class="instructions-inner">
+            <span class="big-icon">✋</span>
+            <h2>Gesture-Controlled 3D</h2>
+            <p>Allow camera access to interact with the 3D scene using your hands. Your gestures control the particles, objects, and lighting in real-time.</p>
+            <div class="demo-gestures">
+              <div class="demo-gesture"><span class="emoji">✊</span><span class="label">Grab</span></div>
+              <div class="demo-gesture"><span class="emoji">✋</span><span class="label">Open</span></div>
+              <div class="demo-gesture"><span class="emoji">👆</span><span class="label">Point</span></div>
+              <div class="demo-gesture"><span class="emoji">✌️</span><span class="label">Peace</span></div>
+              <div class="demo-gesture"><span class="emoji">👍</span><span class="label">Thumbs Up</span></div>
+            </div>
+            <button class="start-tracking-btn" id="startBtn" onclick="initHandTracking()">
+              <span>🎥</span> Enable Camera & Start
+            </button>
+          </div>
+        </div>
+
+        <!-- Camera feed PiP -->
+        <div class="camera-feed" id="cameraFeed" style="display:none">
+          <video id="webcam" autoplay playsinline></video>
+          <canvas id="handCanvas"></canvas>
+          <div class="camera-feed-label"><span class="rec-dot"></span> LIVE</div>
+        </div>
+
+        <!-- HUD -->
+        <div class="hud-overlay hud-tl">
+          <div class="hud-box">
+            <div class="hud-label">FPS</div>
+            <div class="hud-value" id="fpsDisplay">60</div>
+          </div>
+        </div>
+        <div class="hud-overlay hud-tr">
+          <div class="hud-box">
+            <div class="hud-label">Gesture</div>
+            <div class="hud-value large" id="gestureHud">—</div>
+          </div>
+        </div>
+        <div class="hud-overlay hud-br">
+          <div class="hud-box">
+            <div class="hud-label">Landmarks</div>
+            <div class="hud-value" id="landmarkCount">0 / 21</div>
+          </div>
+        </div>
+
+        <!-- Gesture popup -->
+        <div class="gesture-display" id="gestureDisplay">
+          <div class="gesture-emoji" id="gestureEmoji"></div>
+          <div class="gesture-name" id="gestureName"></div>
+        </div>
+      </div>
+
+      <!-- Sidebar -->
+      <div class="ht-sidebar">
+        <!-- Controls -->
+        <div class="sidebar-card">
+          <h3><span class="icon">🎮</span> Controls</h3>
+          <button class="start-btn" id="toggleBtn" onclick="toggleTracking()">
+            <span>✋</span> Start Tracking
+          </button>
+        </div>
+
+        <!-- Status -->
+        <div class="sidebar-card">
+          <h3><span class="icon">📊</span> System Status</h3>
+          <div class="status-item">
+            <span class="status-label">Camera</span>
+            <span class="status-value off" id="statusCamera">Offline</span>
+          </div>
+          <div class="status-item">
+            <span class="status-label">MediaPipe</span>
+            <span class="status-value off" id="statusMediapipe">Not Loaded</span>
+          </div>
+          <div class="status-item">
+            <span class="status-label">Hands</span>
+            <span class="status-value off" id="statusHands">None</span>
+          </div>
+          <div class="status-item">
+            <span class="status-label">3D Scene</span>
+            <span class="status-value on" id="statusScene">Active</span>
+          </div>
+        </div>
+
+        <!-- Gestures -->
+        <div class="sidebar-card">
+          <h3><span class="icon">🤚</span> Detected Gestures</h3>
+          <div class="gesture-list" id="gestureList">
+            <div class="gesture-item" id="g-open">
+              <span class="g-icon">✋</span>
+              <div class="g-info"><div class="g-name">Open Hand</div><div class="g-desc">Expand particles</div></div>
+            </div>
+            <div class="gesture-item" id="g-fist">
+              <span class="g-icon">✊</span>
+              <div class="g-info"><div class="g-name">Fist</div><div class="g-desc">Contract particles</div></div>
+            </div>
+            <div class="gesture-item" id="g-point">
+              <span class="g-icon">👆</span>
+              <div class="g-info"><div class="g-name">Point</div><div class="g-desc">Laser pointer</div></div>
+            </div>
+            <div class="gesture-item" id="g-peace">
+              <span class="g-icon">✌️</span>
+              <div class="g-info"><div class="g-name">Peace</div><div class="g-desc">Color shift</div></div>
+            </div>
+            <div class="gesture-item" id="g-thumbs">
+              <span class="g-icon">👍</span>
+              <div class="g-info"><div class="g-name">Thumbs Up</div><div class="g-desc">Pulse effect</div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hand skeleton -->
+        <div class="sidebar-card">
+          <h3><span class="icon">🦴</span> Hand Skeleton</h3>
+          <div class="hand-skeleton">
+            <canvas id="skeletonCanvas"></canvas>
+          </div>
+          <div class="finger-indicators" id="fingerIndicators">
+            <div class="finger-dot"><div class="dot" id="f-thumb"></div><div class="label">Thumb</div></div>
+            <div class="finger-dot"><div class="dot" id="f-index"></div><div class="label">Index</div></div>
+            <div class="finger-dot"><div class="dot" id="f-middle"></div><div class="label">Mid</div></div>
+            <div class="finger-dot"><div class="dot" id="f-ring"></div><div class="label">Ring</div></div>
+            <div class="finger-dot"><div class="dot" id="f-pinky"></div><div class="label">Pinky</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-left">© 2024 Mukul · Hand Tracking powered by MediaPipe & Three.js</div>
+      <div class="footer-links">
+        <a href="https://github.com" target="_blank">GitHub</a>
+        <a href="https://linkedin.com" target="_blank">LinkedIn</a>
+        <a href="mailto:hello@mukul.dev">Email</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MediaPipe -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils@0.3.1675466862/camera_utils.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils@0.3.1675466124/drawing_utils.js"></script>
+
+  <script>
+    // ═══════════════════════════════════════════
+    //  THREE.JS SCENE
+    // ═══════════════════════════════════════════
+    let scene, camera, renderer, particles, particlePositions, particleVelocities;
+    let centralSphere, ringMesh, laserLine;
+    let handX = 0, handY = 0, handZ = 0;
+    let currentGesture = 'none';
+    let gestureStrength = 0;
+    let targetParticleSpread = 1;
+    let particleSpread = 1;
+    let colorPhase = 0;
+    let pulseScale = 1;
+    let isTracking = false;
+    let frameCount = 0;
+    let lastFpsTime = performance.now();
+
+    (function initThree() {
+      const canvas = document.getElementById('ht-three-canvas');
+      const wrap = document.getElementById('canvasWrap');
+
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setClearColor(0x050816, 1);
+
+      scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0x050816, 0.04);
+
+      camera = new THREE.PerspectiveCamera(60, wrap.clientWidth / wrap.clientHeight, 0.1, 100);
+      camera.position.set(0, 0, 8);
+
+      function resize() {
+        const w = wrap.clientWidth, h = wrap.clientHeight;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      // ── Particles ──
+      const pCount = 4000;
+      const pGeo = new THREE.BufferGeometry();
+      particlePositions = new Float32Array(pCount * 3);
+      particleVelocities = [];
+      const pColors = new Float32Array(pCount * 3);
+
+      for (let i = 0; i < pCount; i++) {
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.acos(2 * Math.random() - 1);
+        const r = 2 + Math.random() * 3;
+        particlePositions[i*3]   = r * Math.sin(phi) * Math.cos(theta);
+        particlePositions[i*3+1] = r * Math.sin(phi) * Math.sin(theta);
+        particlePositions[i*3+2] = r * Math.cos(phi);
+
+        particleVelocities.push({
+          x: (Math.random()-0.5)*0.005,
+          y: (Math.random()-0.5)*0.005,
+          z: (Math.random()-0.5)*0.005,
+          baseR: 2 + Math.random() * 3,
+          theta: theta,
+          phi: phi,
+        });
+
+        // Green/cyan palette
+        const mix = Math.random();
+        pColors[i*3]   = mix * 0;
+        pColors[i*3+1] = mix * 1 + (1-mix) * 0.83;
+        pColors[i*3+2] = mix * 0.53 + (1-mix) * 1;
+      }
+
+      pGeo.setAttribute('position', new THREE.BufferAttribute(particlePositions, 3));
+      pGeo.setAttribute('color', new THREE.BufferAttribute(pColors, 3));
+
+      const pMat = new THREE.PointsMaterial({
+        size: 0.04,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.7,
+        blending: THREE.AdditiveBlending,
+        sizeAttenuation: true,
+      });
+
+      particles = new THREE.Points(pGeo, pMat);
+      scene.add(particles);
+
+      // ── Central sphere ──
+      const sphereGeo = new THREE.IcosahedronGeometry(0.8, 2);
+      const sphereMat = new THREE.MeshBasicMaterial({
+        color: 0x00ff88,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.15,
+      });
+      centralSphere = new THREE.Mesh(sphereGeo, sphereMat);
+      scene.add(centralSphere);
+
+      // ── Ring ──
+      const ringGeo = new THREE.TorusGeometry(3, 0.02, 8, 100);
+      const ringMat = new THREE.MeshBasicMaterial({
+        color: 0x00d4ff,
+        transparent: true,
+        opacity: 0.1,
+      });
+      ringMesh = new THREE.Mesh(ringGeo, ringMat);
+      ringMesh.rotation.x = Math.PI / 2;
+      scene.add(ringMesh);
+
+      // ── Laser line ──
+      const laserGeo = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(0,0,0),
+        new THREE.Vector3(0,0,-20),
+      ]);
+      const laserMat = new THREE.LineBasicMaterial({ color: 0xff006e, transparent: true, opacity: 0 });
+      laserLine = new THREE.Line(laserGeo, laserMat);
+      scene.add(laserLine);
+
+      // ── Ambient light grid ──
+      const gridGeo = new THREE.PlaneGeometry(40, 40, 40, 40);
+      const gridMat = new THREE.MeshBasicMaterial({ color: 0x00ff88, wireframe: true, transparent: true, opacity: 0.015 });
+      const grid = new THREE.Mesh(gridGeo, gridMat);
+      grid.rotation.x = -Math.PI / 2;
+      grid.position.y = -5;
+      scene.add(grid);
+
+      // ── Animation loop ──
+      function animate() {
+        requestAnimationFrame(animate);
+        const time = performance.now() * 0.001;
+
+        // FPS
+        frameCount++;
+        if (performance.now() - lastFpsTime > 500) {
+          document.getElementById('fpsDisplay').textContent = Math.round(frameCount / ((performance.now() - lastFpsTime) / 1000));
+          frameCount = 0;
+          lastFpsTime = performance.now();
+        }
+
+        // Smooth spread
+        particleSpread += (targetParticleSpread - particleSpread) * 0.05;
+        pulseScale += (1 - pulseScale) * 0.05;
+
+        // Update particles
+        const pos = particles.geometry.attributes.position.array;
+        const col = particles.geometry.attributes.color.array;
+
+        for (let i = 0; i < pCount; i++) {
+          const v = particleVelocities[i];
+          const baseR = v.baseR * particleSpread;
+
+          // Orbital motion
+          v.theta += v.x;
+          v.phi += v.y * 0.3;
+
+          const targetX = baseR * Math.sin(v.phi) * Math.cos(v.theta);
+          const targetY = baseR * Math.sin(v.phi) * Math.sin(v.theta);
+          const targetZ = baseR * Math.cos(v.phi);
+
+          pos[i*3]   += (targetX - pos[i*3]) * 0.02;
+          pos[i*3+1] += (targetY - pos[i*3+1]) * 0.02;
+          pos[i*3+2] += (targetZ - pos[i*3+2]) * 0.02;
+
+          // Hand attraction
+          if (isTracking && currentGesture !== 'none') {
+            const dx = handX * 5 - pos[i*3];
+            const dy = -handY * 5 - pos[i*3+1];
+            const dz = handZ * 5 - pos[i*3+2];
+            const dist = Math.sqrt(dx*dx + dy*dy + dz*dz);
+            if (dist < 4) {
+              const force = (4 - dist) / 4 * 0.01 * gestureStrength;
+              pos[i*3]   += dx * force;
+              pos[i*3+1] += dy * force;
+              pos[i*3+2] += dz * force;
+            }
+          }
+
+          // Color shift for peace gesture
+          if (currentGesture === 'peace') {
+            const hue = (colorPhase + i * 0.001) % 1;
+            const rgb = hslToRgb(hue, 0.8, 0.5);
+            col[i*3]   += (rgb[0] - col[i*3]) * 0.02;
+            col[i*3+1] += (rgb[1] - col[i*3+1]) * 0.02;
+            col[i*3+2] += (rgb[2] - col[i*3+2]) * 0.02;
+          } else {
+            const mix = Math.random() > 0.5 ? 1 : 0;
+            const tr = mix * 0, tg = mix * 1 + (1-mix) * 0.83, tb = mix * 0.53 + (1-mix) * 1;
+            col[i*3]   += (tr - col[i*3]) * 0.005;
+            col[i*3+1] += (tg - col[i*3+1]) * 0.005;
+            col[i*3+2] += (tb - col[i*3+2]) * 0.005;
+          }
+        }
+
+        particles.geometry.attributes.position.needsUpdate = true;
+        particles.geometry.attributes.color.needsUpdate = true;
+
+        // Central sphere
+        centralSphere.rotation.y = time * 0.3;
+        centralSphere.rotation.x = time * 0.15;
+        centralSphere.scale.setScalar(pulseScale);
+
+        // Ring
+        ringMesh.rotation.z = time * 0.1;
+        ringMesh.scale.setScalar(particleSpread * 0.9);
+
+        // Laser
+        if (currentGesture === 'point') {
+          laserLine.material.opacity += (0.6 - laserLine.material.opacity) * 0.1;
+          laserLine.position.set(handX * 5, -handY * 5, 0);
+          laserLine.lookAt(handX * 5, -handY * 5, -20);
+        } else {
+          laserLine.material.opacity += (0 - laserLine.material.opacity) * 0.1;
+        }
+
+        // Camera sway
+        if (isTracking) {
+          camera.position.x += (handX * 2 - camera.position.x) * 0.03;
+          camera.position.y += (-handY * 1.5 - camera.position.y) * 0.03;
+        } else {
+          camera.position.x += (Math.sin(time * 0.2) * 0.5 - camera.position.x) * 0.02;
+          camera.position.y += (Math.cos(time * 0.15) * 0.3 - camera.position.y) * 0.02;
+        }
+        camera.lookAt(0, 0, 0);
+
+        // Gesture effects
+        if (currentGesture === 'fist') {
+          targetParticleSpread = 0.3;
+          gestureStrength = 2;
+        } else if (currentGesture === 'open') {
+          targetParticleSpread = 1.8;
+          gestureStrength = 0.5;
+        } else if (currentGesture === 'peace') {
+          colorPhase += 0.005;
+          targetParticleSpread = 1.2;
+        } else if (currentGesture === 'thumbs') {
+          pulseScale = 1.3;
+          targetParticleSpread = 1;
+        } else if (currentGesture === 'point') {
+          targetParticleSpread = 1;
+        } else {
+          targetParticleSpread = 1;
+          gestureStrength = 0;
+        }
+
+        renderer.render(scene, camera);
+      }
+      animate();
+    })();
+
+    function hslToRgb(h, s, l) {
+      let r, g, b;
+      if (s === 0) { r = g = b = l; }
+      else {
+        const hue2rgb = (p, q, t) => { if(t<0)t+=1;if(t>1)t-=1;if(t<1/6)return p+(q-p)*6*t;if(t<1/2)return q;if(t<2/3)return p+(q-p)*(2/3-t)*6;return p; };
+        const q = l < 0.5 ? l*(1+s) : l+s-l*s;
+        const p = 2*l-q;
+        r = hue2rgb(p,q,h+1/3);
+        g = hue2rgb(p,q,h);
+        b = hue2rgb(p,q,h-1/3);
+      }
+      return [r, g, b];
+    }
+
+    // ═══════════════════════════════════════════
+    //  HAND TRACKING (MediaPipe)
+    // ═══════════════════════════════════════════
+    let mpHands = null;
+    let mpCamera = null;
+    let lastLandmarks = null;
+
+    async function initHandTracking() {
+      const btn = document.getElementById('startBtn');
+      btn.textContent = '⏳ Loading MediaPipe...';
+      btn.disabled = true;
+
+      document.getElementById('statusMediapipe').textContent = 'Loading...';
+      document.getElementById('statusMediapipe').className = 'status-value warn';
+
+      try {
+        mpHands = new Hands({ locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/${file}` });
+        mpHands.setOptions({
+          maxNumHands: 2,
+          modelComplexity: 1,
+          minDetectionConfidence: 0.7,
+          minTrackingConfidence: 0.5,
+        });
+        mpHands.onResults(onHandResults);
+
+        document.getElementById('statusMediapipe').textContent = 'Ready';
+        document.getElementById('statusMediapipe').className = 'status-value on';
+
+        // Start camera
+        const video = document.getElementById('webcam');
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480, facingMode: 'user' } });
+        video.srcObject = stream;
+        await video.play();
+
+        document.getElementById('statusCamera').textContent = 'Online';
+        document.getElementById('statusCamera').className = 'status-value on';
+
+        document.getElementById('cameraFeed').style.display = 'block';
+        document.getElementById('instructionsOverlay').classList.add('hidden');
+
+        mpCamera = new Camera(video, {
+          onFrame: async () => { await mpHands.send({ image: video }); },
+          width: 640, height: 480,
+        });
+        mpCamera.start();
+
+        isTracking = true;
+        document.getElementById('toggleBtn').innerHTML = '<span>⏹</span> Stop Tracking';
+        document.getElementById('toggleBtn').classList.add('active');
+
+      } catch (err) {
+        console.error('Hand tracking init failed:', err);
+        document.getElementById('statusCamera').textContent = 'Error';
+        document.getElementById('statusCamera').className = 'status-value off';
+        btn.textContent = '❌ Camera Access Denied';
+        btn.disabled = false;
+      }
+    }
+
+    function toggleTracking() {
+      if (!isTracking) {
+        initHandTracking();
+      } else {
+        stopTracking();
+      }
+    }
+
+    function stopTracking() {
+      isTracking = false;
+      if (mpCamera) { mpCamera.stop(); mpCamera = null; }
+      const video = document.getElementById('webcam');
+      if (video.srcObject) { video.srcObject.getTracks().forEach(t => t.stop()); video.srcObject = null; }
+
+      document.getElementById('cameraFeed').style.display = 'none';
+      document.getElementById('statusCamera').textContent = 'Offline';
+      document.getElementById('statusCamera').className = 'status-value off';
+      document.getElementById('statusHands').textContent = 'None';
+      document.getElementById('statusHands').className = 'status-value off';
+      document.getElementById('toggleBtn').innerHTML = '<span>✋</span> Start Tracking';
+      document.getElementById('toggleBtn').classList.remove('active');
+      document.getElementById('gestureHud').textContent = '—';
+      document.getElementById('landmarkCount').textContent = '0 / 21';
+
+      currentGesture = 'none';
+      targetParticleSpread = 1;
+
+      // Clear gesture highlights
+      document.querySelectorAll('.gesture-item').forEach(el => el.classList.remove('detected'));
+      document.querySelectorAll('.finger-dot .dot').forEach(el => el.classList.remove('up'));
+
+      // Clear skeleton
+      const sCanvas = document.getElementById('skeletonCanvas');
+      const sCtx = sCanvas.getContext('2d');
+      sCtx.clearRect(0, 0, sCanvas.width, sCanvas.height);
+    }
+
+    function onHandResults(results) {
+      // Draw hand overlay on camera
+      const handCanvas = document.getElementById('handCanvas');
+      const ctx = handCanvas.getContext('2d');
+      handCanvas.width = 200;
+      handCanvas.height = 150;
+      ctx.clearRect(0, 0, 200, 150);
+
+      if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
+        const landmarks = results.multiHandLandmarks[0];
+        lastLandmarks = landmarks;
+
+        document.getElementById('statusHands').textContent = results.multiHandLandmarks.length + ' Hand(s)';
+        document.getElementById('statusHands').className = 'status-value on';
+        document.getElementById('landmarkCount').textContent = landmarks.length + ' / 21';
+
+        // Draw skeleton on camera feed
+        drawConnectors(ctx, landmarks, HAND_CONNECTIONS, { color: '#00ff88', lineWidth: 1 });
+        drawLandmarks(ctx, landmarks, { color: '#00d4ff', lineWidth: 1, radius: 2 });
+
+        // Update hand position
+        const wrist = landmarks[0];
+        handX = (wrist.x - 0.5) * 2;
+        handY = (wrist.y - 0.5) * 2;
+        handZ = wrist.z * 5;
+
+        // Detect gesture
+        const gesture = detectGesture(landmarks);
+        setCurrentGesture(gesture);
+
+        // Draw skeleton sidebar
+        drawSkeletonSidebar(landmarks);
+
+        // Update finger indicators
+        updateFingerIndicators(landmarks);
+
+      } else {
+        lastLandmarks = null;
+        document.getElementById('statusHands').textContent = 'None';
+        document.getElementById('statusHands').className = 'status-value off';
+        document.getElementById('landmarkCount').textContent = '0 / 21';
+        setCurrentGesture('none');
+
+        document.querySelectorAll('.finger-dot .dot').forEach(el => el.classList.remove('up'));
+      }
+    }
+
+    // ── Gesture Detection ──
+    function detectGesture(lm) {
+      const thumbUp = lm[4].y < lm[3].y;
+      const indexUp = lm[8].y < lm[6].y;
+      const middleUp = lm[12].y < lm[10].y;
+      const ringUp = lm[16].y < lm[14].y;
+      const pinkyUp = lm[20].y < lm[18].y;
+
+      const fingersUp = [thumbUp, indexUp, middleUp, ringUp, pinkyUp];
+      const upCount = fingersUp.filter(Boolean).length;
+
+      // Thumbs up: only thumb
+      if (thumbUp && !indexUp && !middleUp && !ringUp && !pinkyUp) return 'thumbs';
+
+      // Fist: no fingers
+      if (upCount === 0) return 'fist';
+
+      // Point: only index
+      if (!thumbUp && indexUp && !middleUp && !ringUp && !pinkyUp) return 'point';
+
+      // Peace: index + middle
+      if (indexUp && middleUp && !ringUp && !pinkyUp) return 'peace';
+
+      // Open hand: all fingers
+      if (upCount >= 4) return 'open';
+
+      return 'none';
+    }
+
+    function setCurrentGesture(gesture) {
+      currentGesture = gesture;
+
+      // Update HUD
+      const names = { none: '—', open: '✋ Open', fist: '✊ Fist', point: '👆 Point', peace: '✌️ Peace', thumbs: '👍 Thumbs' };
+      const emojis = { none: '', open: '✋', fist: '✊', point: '👆', peace: '✌️', thumbs: '👍' };
+      document.getElementById('gestureHud').textContent = names[gesture] || '—';
+
+      // Gesture display popup
+      const gd = document.getElementById('gestureDisplay');
+      if (gesture !== 'none') {
+        document.getElementById('gestureEmoji').textContent = emojis[gesture];
+        document.getElementById('gestureName').textContent = gesture.toUpperCase();
+        gd.classList.add('visible');
+        setTimeout(() => gd.classList.remove('visible'), 1500);
+      }
+
+      // Highlight sidebar
+      document.querySelectorAll('.gesture-item').forEach(el => el.classList.remove('detected'));
+      if (gesture !== 'none') {
+        const el = document.getElementById('g-' + gesture);
+        if (el) el.classList.add('detected');
+      }
+    }
+
+    // ── Skeleton sidebar drawing ──
+    function drawSkeletonSidebar(landmarks) {
+      const canvas = document.getElementById('skeletonCanvas');
+      const ctx = canvas.getContext('2d');
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      canvas.width = w;
+      canvas.height = h;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Draw connections
+      const connections = [
+        [0,1],[1,2],[2,3],[3,4],
+        [0,5],[5,6],[6,7],[7,8],
+        [5,9],[9,10],[10,11],[11,12],
+        [9,13],[13,14],[14,15],[15,16],
+        [13,17],[17,18],[18,19],[19,20],
+        [0,17],
+      ];
+
+      ctx.strokeStyle = 'rgba(0, 255, 136, 0.3)';
+      ctx.lineWidth = 2;
+      connections.forEach(([a, b]) => {
+        ctx.beginPath();
+        ctx.moveTo(landmarks[a].x * w, landmarks[a].y * h);
+        ctx.lineTo(landmarks[b].x * w, landmarks[b].y * h);
+        ctx.stroke();
+      });
+
+      // Draw joints
+      landmarks.forEach((lm, i) => {
+        const x = lm.x * w;
+        const y = lm.y * h;
+        const isTip = [4, 8, 12, 16, 20].includes(i);
+
+        ctx.beginPath();
+        ctx.arc(x, y, isTip ? 5 : 3, 0, Math.PI * 2);
+        ctx.fillStyle = isTip ? '#00ff88' : '#00d4ff';
+        ctx.fill();
+
+        if (isTip) {
+          ctx.beginPath();
+          ctx.arc(x, y, 8, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(0, 255, 136, 0.3)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+      });
+    }
+
+    // ── Finger indicators ──
+    function updateFingerIndicators(lm) {
+      const fingers = [
+        { id: 'f-thumb', up: lm[4].y < lm[3].y },
+        { id: 'f-index', up: lm[8].y < lm[6].y },
+        { id: 'f-middle', up: lm[12].y < lm[10].y },
+        { id: 'f-ring', up: lm[16].y < lm[14].y },
+        { id: 'f-pinky', up: lm[20].y < lm[18].y },
+      ];
+      fingers.forEach(f => {
+        document.getElementById(f.id).classList.toggle('up', f.up);
+      });
+    }
+
+    // ── HAND_CONNECTIONS for drawing ──
+    const HAND_CONNECTIONS = [
+      [0,1],[1,2],[2,3],[3,4],
+      [0,5],[5,6],[6,7],[7,8],
+      [5,9],[9,10],[10,11],[11,12],
+      [9,13],[13,14],[14,15],[15,16],
+      [13,17],[17,18],[18,19],[19,20],
+      [0,17],
+    ];
+
+    // Polyfill for drawConnectors/drawLandmarks if not available
+    if (typeof drawConnectors === 'undefined') {
+      window.drawConnectors = function(ctx, landmarks, connections, style) {
+        ctx.strokeStyle = style.color || '#00ff88';
+        ctx.lineWidth = style.lineWidth || 1;
+        connections.forEach(([a, b]) => {
+          const lmA = landmarks[a], lmB = landmarks[b];
+          ctx.beginPath();
+          ctx.moveTo(lmA.x * ctx.canvas.width, lmA.y * ctx.canvas.height);
+          ctx.lineTo(lmB.x * ctx.canvas.width, lmB.y * ctx.canvas.height);
+          ctx.stroke();
+        });
+      };
+    }
+    if (typeof drawLandmarks === 'undefined') {
+      window.drawLandmarks = function(ctx, landmarks, style) {
+        ctx.fillStyle = style.color || '#00d4ff';
+        landmarks.forEach(lm => {
+          ctx.beginPath();
+          ctx.arc(lm.x * ctx.canvas.width, lm.y * ctx.canvas.height, style.radius || 2, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      };
+    }
+
+    // Nav
+    window.addEventListener('scroll', () => document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50));
+  </script>
+</body>
+</html>
