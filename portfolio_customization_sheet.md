@@ -10,9 +10,9 @@
 |-------|-------------------|----------------|
 | Full Name | `MUKUL` | |
 | Tagline / Title | `Creative Developer` | |
-| Short Bio (1 line) | `Full Stack Developer & Creative Technologist` | |
+| Short Bio (1 line) | `Full-Spectrum Tech Developer` | |
 | Location | `Delhi, India` | |
-| Year to display | `2024` | |
+| Year to display | `2026` | |
 
 ---
 
@@ -20,8 +20,8 @@
 
 | Field | Current Placeholder | 📝 Your Answer |
 |-------|-------------------|----------------|
-| Hero Title Line 1 | `Creative` | |
-| Hero Title Line 2 | `Developer` | |
+| Hero Title Line 1 | `Full-Spectrum` | |
+| Hero Title Line 2 | `Tech Developer` | |
 | Subtitle text | `Crafting pixel-perfect, immersive web experiences with modern technology.` | |
 | Badge text | `Available for hire · 2024` | |
 | Typing phrases (list them, one per line) | `immersive 3D experiences`, `full-stack web applications`, `AI-powered solutions`, `stunning UI/UX designs`, `interactive visualizations`, `hand-tracking interfaces` | |
