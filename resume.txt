@@ -1,0 +1,63 @@
+Mukul Dhankhar
+AI/ML Engineer
+India  |  mukuld1511@gmail.com  |  +91 9599207082  |  Portfolio  |  LinkedIn  |  GitHub
+SUMMARY
+AI/ML Engineer who ships — RAG pipelines, deep reinforcement learning agents, and automation systems built end-to-end and deployed to production, not just prototyped. Comfortable owning a build from model to cloud. AR/VR Lab member crafting immersive educational experiences on the side.
+PATENTS AND RESEARCH
+Indian Patent: VR-Based Industrial Safety Training Simulator (Patent No. 202511131985) — Co-inventor
+Research Paper: AR-RAG Integration for Educational Platforms (ICCIMMR 2026, Paper ID 589)
+EXPERIENCE
+AI & Automation Engineer Intern
+	Swaptech Technology
+Pune, Maharashtra, India (Hybrid)
+	Mar 2026 - May 2026
+Built AI-driven automation workflows and pipelines, integrating automation tools with backend systems.
+Worked on AI model integration and process automation, contributing to internal engineering solutions.
+Collaborated with the engineering team, demonstrating strong technical execution and delivery.
+Member, AR/VR Studio Lab
+	Panipat Institute of Engineering & Technology (PIET)
+Member of 6-person team building Unity-based AR educational experiences for mobile platforms with 10+ reusable AR modules.
+Produced 360° shoots and immersive virtual tours; built spatial experiences for Apple Vision Pro.
+PROJECTS
+Stock Market Sentiment Analysis (ESTIME) — NLP + Automation
+	Feb 2026 - Mar 2026
+Built end-to-end NLP pipeline using FinBERT for financial sentiment analysis on 50+ stocks.
+Architected automated n8n workflow: daily news scraping → FinBERT inference → Slack/email alerts to 50+ subscribers.
+Deployed React frontend (Vercel) + FastAPI backend (local PC) with SQLite database; achieved 85%+ accuracy with <2s latency.
+Autonomous Drone Navigation — Deep Reinforcement Learning + 3D Graphics
+	Apr 2026 - May 2026
+Trained Deep Q-Network (DQN) agent over 10,000+ episodes with a shaped reward function, achieving 95%+ success rate by episode 5000.
+Built 3D physics simulation with Three.js and Plotly; architected Python backend (Azure) + React frontend (Vercel) with real-time 60+ FPS rendering.
+Real Estate Agent RAG System — Retrieval Augmented Generation + SQL
+	Jun 2026 - Jul 2026
+Designed local RAG with pure SQL keyword search (no external LLMs/APIs) and multi-factor scoring (price, bedrooms, location, amenities) for ranked property matching.
+Built investment analyzer: ROI, cap rate, and price appreciation forecasting; deployed in Docker, processing 100+ properties with <100ms latency.
+MindBloom — Personal Knowledge Graph + Spaced Repetition Learning System
+	Aug 2026 - Present
+Auto-extracts knowledge using spaCy NER/TextRank, builds dynamic knowledge graphs (NetworkX), and trains difficulty/performance-prediction models via logistic regression.
+Implements SM-2 spaced repetition; achieves 3x longer knowledge retention vs. standard flashcard apps; deployed as a Chrome Extension (Manifest V3).
+LabGuard — Facial Recognition Lab Entry System
+	Sep 2025 - Oct 2025
+Built facial-recognition backend (LabGuard) using TensorFlow.js with automated lab entry access, attendance logging, and a real-time dashboard (LabGuartTech).
+EDUCATION
+Panipat Institute of Engineering & Technology (PIET)
+	Aug 2024 – Jul 2028
+B.Tech in Computer Science Engineering, specialization in AI/ML
+	
+TECHNICAL SKILLS
+Languages:  
+Python, JavaScript, TypeScript, C#, SQL
+AI / ML:  
+PyTorch, TensorFlow, TensorFlow.js, scikit-learn, spaCy, Transformers (FinBERT), Deep Q-Networks (DQN)
+AR/VR & Spatial Computing:  
+Unity, WebXR, A-Frame, Apple Vision Pro, 360° Capture
+Web & Backend:  
+FastAPI, React, Next.js, Node.js
+Databases:  
+SQLite, PostgreSQL
+Cloud & DevOps:  
+AWS (EC2, ECS, ECR, IAM), Azure, Vercel, Docker
+Automation:  
+n8n — workflow orchestration, API integrations, scheduled pipelines
+Data & Visualization:  
+NetworkX, Pandas, Matplotlib, Plotly, Three.js

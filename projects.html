@@ -159,11 +159,11 @@
 
       <div class="filter-bar" id="filterBar">
         <button class="filter-btn active" data-filter="all">All Projects</button>
-        <button class="filter-btn" data-filter="platform">Platforms</button>
-        <button class="filter-btn" data-filter="ai-ar">AI / AR</button>
-        <button class="filter-btn" data-filter="3d">3D / Simulation</button>
-        <button class="filter-btn" data-filter="ar">AR</button>
+        <button class="filter-btn" data-filter="nlp">NLP / Automation</button>
+        <button class="filter-btn" data-filter="drl">Deep Learning</button>
+        <button class="filter-btn" data-filter="rag">RAG Systems</button>
         <button class="filter-btn" data-filter="cv">Computer Vision</button>
+        <button class="filter-btn" data-filter="platform">Platforms</button>
       </div>
 
       <div class="projects-grid" id="projectsGrid"></div>
@@ -240,16 +240,11 @@
 
     // Projects data
     const projects = [
-      { id: 1, title: "SYNTHÉ — AI-Powered XR Creation Ecosystem", description: "Full-stack XR ecosystem with marketplace, WebXR viewer, AI learning hub, and execution pipeline. A complete platform for creating and consuming XR experiences.", category: "platform", tags: ["Next.js", "TypeScript", "Firebase", "Gemini AI", "WebXR"], icon: "🚀", gradient: "rgba(0,255,136,0.1), rgba(168,85,247,0.1)", link: "https://synthe-nu.vercel.app" },
-      { id: 2, title: "AR Engine Visualization System with RAG AI", description: "Augmented Reality system with an AI assistant powered by RAG for real-time explanations of complex engine components and mechanisms.", category: "ai-ar", tags: ["Unity", "Computer Vision", "RAG", "AI", "AR"], icon: "🔬", gradient: "rgba(0,212,255,0.1), rgba(255,0,110,0.1)" },
-      { id: 3, title: "AR Smart Nutrition Scanner", description: "CNN-based system for detecting food items and providing real-time nutritional information through augmented reality overlays.", category: "ai-ar", tags: ["TensorFlow", "CNN", "AR", "Python", "Computer Vision"], icon: "🍎", gradient: "rgba(255,183,3,0.1), rgba(0,255,136,0.1)" },
-      { id: 4, title: "CMR Industrial Refinery Simulation", description: "Detailed 3D simulation of industrial refinery processes, providing interactive visualization of complex machinery and workflows.", category: "3d", tags: ["Unity", "3D Modeling", "Simulation", "C#"], icon: "🏭", gradient: "rgba(168,85,247,0.1), rgba(0,212,255,0.1)" },
-      { id: 5, title: "AR Monument Explorer", description: "Augmented reality experience that brings historical monuments to life with interactive 3D overlays, educational content, and spatial navigation.", category: "ar", tags: ["Unity", "AR Foundation", "3D", "Education"], icon: "🏛️", gradient: "rgba(255,0,110,0.1), rgba(255,183,3,0.1)" },
-      { id: 6, title: "Hand Tracking System", description: "WebGL-powered hand tracking interface using MediaPipe for gesture-controlled navigation and spatial interaction in 3D environments.", category: "cv", tags: ["MediaPipe", "Three.js", "WebGL", "Computer Vision"], icon: "✋", gradient: "rgba(0,255,136,0.1), rgba(0,212,255,0.1)" },
-      { id: 7, title: "AR Machine Lab + Chatbot", description: "Interactive AR laboratory for exploring machine components with an integrated AI chatbot that answers questions about mechanical systems.", category: "ai-ar", tags: ["Unity", "AR", "AI Chatbot", "NLP"], icon: "⚙️", gradient: "rgba(0,212,255,0.1), rgba(168,85,247,0.1)" },
-      { id: 8, title: "AR Shapes Learning", description: "Educational AR application that teaches geometric shapes and spatial reasoning through interactive 3D models and gamified learning.", category: "ar", tags: ["Unity", "AR", "Education", "3D"], icon: "🔷", gradient: "rgba(255,183,3,0.1), rgba(255,0,110,0.1)" },
-      { id: 9, title: "Cloud Deployment Console — Spring Boot on AWS EC2", description: "Took a Spring Boot + Docker skeleton from local Docker Compose to a live public AWS EC2 instance, provisioned via a custom ec2-setup.sh script (security groups, open ports, keeping the process alive on a public box). Multi-stage Dockerfile: Maven build stage compiles the app, packaged into a minimal JRE runtime container. Live Cloud Deployment Console dashboard + REST endpoint (/api/hello), verified end-to-end with a Postman collection before go-live.", category: "devops", tags: ["Java", "Spring Boot", "Maven", "Docker", "AWS EC2", "Postman"], icon: "☁️", gradient: "rgba(0,255,136,0.1), rgba(0,212,255,0.1)", link: "http://bit.ly/4faJYAj" },
-      { id: 10, title: "GitHub Repo Analyzer", description: "Rule-based repository health-scoring engine (v2) evaluating public repos across 5 weighted categories totaling 100 points: Documentation & Governance (20), Activity & Maintenance (25), Engineering Practices (20), Community Health (20), Issue Management (15). Exponential...", category: "web", tags: ["Next.js", "TypeScript", "GitHub API", "Vercel"], icon: "📊", gradient: "rgba(168,85,247,0.1), rgba(255,0,110,0.1)" },
+      { id: 1, title: "Stock Market Sentiment Analysis (ESTIME)", description: "End-to-end NLP pipeline using FinBERT for financial sentiment analysis on 50+ stocks with automated n8n workflows and Slack/email alerts.", category: "nlp", tags: ["Python", "FinBERT", "n8n", "FastAPI", "React"], icon: "📈", gradient: "rgba(0,255,136,0.1), rgba(168,85,247,0.1)" },
+      { id: 2, title: "Autonomous Drone Navigation", description: "Deep Q-Network (DQN) agent trained over 10k+ episodes with shaped reward function in a 3D physics simulation built with Three.js and real-time backend.", category: "drl", tags: ["PyTorch", "DQN", "Three.js", "Python"], icon: "🚁", gradient: "rgba(0,212,255,0.1), rgba(255,0,110,0.1)" },
+      { id: 3, title: "Real Estate Agent RAG System", description: "Local RAG with pure SQL keyword search and multi-factor scoring (price, bedrooms, location) for ranked property matching and ROI forecasting.", category: "rag", tags: ["SQL", "RAG", "Docker", "Python"], icon: "🏢", gradient: "rgba(255,183,3,0.1), rgba(0,255,136,0.1)" },
+      { id: 4, title: "MindBloom — Personal Knowledge Graph", description: "System that auto-extracts knowledge using spaCy, builds dynamic knowledge graphs, and trains performance-prediction models for SM-2 spaced repetition.", category: "platform", tags: ["spaCy", "NetworkX", "React", "Machine Learning"], icon: "🧠", gradient: "rgba(168,85,247,0.1), rgba(0,212,255,0.1)" },
+      { id: 5, title: "LabGuard — Facial Recognition Lab Entry", description: "Facial-recognition backend using TensorFlow.js with automated lab entry access, attendance logging, and a real-time tracking dashboard.", category: "cv", tags: ["TensorFlow.js", "Computer Vision", "Node.js", "React"], icon: "👁️", gradient: "rgba(255,0,110,0.1), rgba(255,183,3,0.1)" },
     ];
 
     const grid = document.getElementById('projectsGrid');
