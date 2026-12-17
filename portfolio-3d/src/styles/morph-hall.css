@@ -1,0 +1,146 @@
+/* Hall of Fame, Modal Dialog & Mobile Morph Overrides */
+.hof-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.hof-filter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 8px 14px;
+  color: var(--muted);
+}
+.hof-filter-btn[aria-pressed='true'] {
+  color: var(--text);
+}
+.hof-card {
+  padding: 8px;
+  overflow-x: auto;
+}
+.hof-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.hof-table th,
+.hof-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--grid);
+  text-align: left;
+}
+.hof-table thead th {
+  color: var(--muted);
+  font-weight: 500;
+}
+.hof-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.hof-inspect-btn {
+  min-height: 32px;
+  padding: 4px 10px;
+  color: var(--led-blue);
+}
+dialog:modal {
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  background: rgba(10, 13, 18, 0.72);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+.hof-modal {
+  width: min(520px, calc(100vw - 32px));
+  padding: 24px;
+  color: var(--text);
+  margin: auto;
+}
+.hof-modal:not([open]) {
+  display: none;
+}
+.hof-modal__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.hof-modal__title {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  line-height: 1.2;
+  margin: 0;
+}
+.hof-modal__close {
+  min-width: 36px;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid var(--grid);
+  border-radius: 6px;
+  background: var(--panel);
+}
+.hof-modal__body {
+  display: grid;
+  gap: 12px;
+}
+.hof-modal__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+}
+@media (max-width: 767px) {
+  .morph-raised {
+    box-shadow: -4px -4px 8px var(--morph-light), 4px 4px 10px var(--morph-dark);
+  }
+  .morph-raised:hover {
+    box-shadow: -4px -4px 8px var(--morph-light), 4px 4px 10px var(--morph-dark);
+  }
+  .morph-raised-sm {
+    box-shadow: -3px -3px 6px var(--morph-light), 3px 3px 8px var(--morph-dark);
+  }
+  .morph-pressed {
+    box-shadow: inset 2px 2px 5px var(--morph-dark), inset -2px -2px 5px var(--morph-light);
+  }
+  .hof-card {
+    padding: 0;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+  }
+  .hof-table,
+  .hof-table tbody,
+  .hof-table tr,
+  .hof-table td {
+    display: block;
+    width: 100%;
+  }
+  .hof-table thead {
+    display: none;
+  }
+  .hof-table tr {
+    background: var(--morph-surface);
+    border: 1px solid var(--morph-border);
+    border-radius: var(--morph-radius-s);
+    box-shadow: -3px -3px 6px var(--morph-light), 3px 3px 8px var(--morph-dark);
+    padding: 12px 14px;
+    margin-bottom: 12px;
+  }
+  .hof-table td {
+    padding: 5px 0;
+    border-bottom: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    text-align: right;
+  }
+  .hof-table td::before {
+    content: attr(data-label);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+    text-align: left;
+  }
+}
