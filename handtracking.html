@@ -8,33 +8,20 @@
 
   <script src="https://unpkg.com/three@0.152.2/build/three.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@100;200;300;400;500;600;700;800;900&family=Space+Mono:wght@400;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/studio.css">
 
   <style>
     :root {
-      --primary: #4F46E5; --primary-dim: rgba(79, 70, 229, 0.15); --secondary: #0EA5E9; --accent: #F43F5E;
-      --accent2: #8B5CF6; --accent3: #FFBE0B; --bg: #E8F1F8; --bg-card: rgba(255, 255, 255, 0.7);
-      --text: #0F172A; --text-muted: #334155;
-      --font-display: 'Outfit', sans-serif; --font-mono: 'Space Mono', 'JetBrains Mono', monospace;
-      --border-glass: 1px solid rgba(255,255,255,0.7); --radius: 16px;
+      --primary: #22d3ee; --primary-dim: rgba(34, 211, 238, 0.14); --secondary: #10b981; --accent: #f43f5e;
+      --accent2: #8b5cf6; --accent3: #f59e0b; --bg: #06080d; --bg-card: rgba(13, 18, 28, 0.8);
+      --text: #f1f5f9; --text-muted: #94a3b8;
+      --font-display: 'Outfit', sans-serif; --font-mono: 'JetBrains Mono', monospace;
+      --border-glass: 1px solid rgba(148, 163, 184, 0.18); --radius: 16px;
     }
     *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
     html{scroll-behavior:smooth}
-    body{background: linear-gradient(135deg, #A1C4FD 0%, #C2E9FB 100%);color:var(--text);font-family:var(--font-display);line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
-
-    .scanlines{position:fixed;inset:0;z-index:1;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0,rgba(255,255,255,0.008) 1px,transparent 2px)}
-
-    /* Nav */
-    nav{display:flex;justify-content:space-between;align-items:center;padding:24px 48px;position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(255,255,255,0.4);backdrop-filter:blur(20px) saturate(1.4);border-bottom:var(--border-glass);transition:all 0.4s cubic-bezier(0.16,1,0.3,1)}
-    nav.scrolled{padding:16px 48px;background:rgba(255,255,255,0.85);box-shadow:0 4px 30px rgba(0,0,0,0.05)}
-    .logo{font-size:24px;font-weight:800;letter-spacing:6px;text-transform:uppercase;cursor:pointer;text-decoration:none}
-    .logo-text{background:linear-gradient(135deg,var(--primary),var(--secondary));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
-    .logo-dot{display:inline-block;width:8px;height:8px;background:var(--accent);border-radius:50%;margin-left:2px;animation:pulse 2s ease-in-out infinite;vertical-align:super}
-    @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.5;transform:scale(0.8)}}
-    .nav-links{display:flex;gap:8px;list-style:none;align-items:center}
-    .nav-links a{color:var(--text-muted);text-decoration:none;font-size:11px;letter-spacing:2.5px;text-transform:uppercase;font-family:var(--font-mono);padding:8px 16px;border-radius:8px;transition:all 0.3s ease}
-    .nav-links a:hover,.nav-links a.active{color:var(--primary);background:var(--primary-dim)}
-    .nav-cta{background:linear-gradient(135deg,var(--primary),var(--secondary))!important;color:var(--bg)!important;font-weight:700!important;padding:10px 20px!important;border-radius:10px!important}
+    body{background:radial-gradient(circle at 50% 15%, #11192a 0%, #06080d 70%);color:var(--text);font-family:var(--font-display);line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
 
     /* ── Main Layout ── */
     .ht-app{display:flex;flex-direction:column;min-height:100vh;padding-top:80px;position:relative;z-index:2}
@@ -67,7 +54,7 @@
     .hud-tr{top:20px;right:20px}
     .hud-br{bottom:20px;right:20px}
 
-    .hud-box{background:rgba(255,255,255,0.7);backdrop-filter:blur(10px);border:var(--border-glass);border-radius:10px;padding:12px 16px;font-family:var(--font-mono);font-size:11px}
+    .hud-box{background:rgba(9,13,22,0.82);backdrop-filter:blur(10px);border:var(--border-glass);border-radius:10px;padding:12px 16px;font-family:var(--font-mono);font-size:11px}
     .hud-label{color:var(--secondary);letter-spacing:2px;text-transform:uppercase;font-size:9px;margin-bottom:4px}
     .hud-value{color:var(--primary);font-size:16px;font-weight:700}
     .hud-value.large{font-size:24px}
@@ -112,7 +99,7 @@
     .gesture-item .g-desc{font-size:10px;color:var(--text-muted);font-family:var(--font-mono);letter-spacing:0.5px}
 
     /* Hand skeleton display */
-    .hand-skeleton{width:100%;aspect-ratio:1;background:rgba(255,255,255,0.5);border-radius:12px;border:var(--border-glass);position:relative;overflow:hidden}
+    .hand-skeleton{width:100%;aspect-ratio:1;background:rgba(6,10,18,0.78);border-radius:12px;border:var(--border-glass);position:relative;overflow:hidden}
     #skeletonCanvas{width:100%;height:100%}
 
     /* Finger indicators */
@@ -123,7 +110,7 @@
     .finger-dot .label{font-family:var(--font-mono);font-size:8px;color:var(--text-muted);letter-spacing:1px;text-transform:uppercase}
 
     /* Instructions overlay */
-    .instructions-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:20;background:rgba(255,255,255,0.85);backdrop-filter:blur(10px);transition:opacity 0.5s}
+    .instructions-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:20;background:rgba(6,8,13,0.88);backdrop-filter:blur(12px);transition:opacity 0.5s}
     .instructions-overlay.hidden{opacity:0;pointer-events:none}
     .instructions-inner{text-align:center;max-width:500px;padding:40px}
     .instructions-inner .big-icon{font-size:80px;margin-bottom:24px;display:block;animation:gestureFloat 3s ease-in-out infinite}
@@ -164,20 +151,23 @@
   </style>
 </head>
 <body>
-  <div class="scanlines"></div>
-
-  <nav id="navbar">
-    <a href="index.html" class="logo"><span class="logo-text">MUKUL</span><span class="logo-dot"></span></a>
-    <ul class="nav-links">
-      <li><a href="index.html" class="nav-link" data-page="home">Home</a></li>
-      <li><a href="about.html" class="nav-link" data-page="about">About</a></li>
-      <li><a href="projects.html" class="nav-link" data-page="projects">Projects</a></li>
-      <li><a href="skills.html" class="nav-link" data-page="skills">Skills</a></li>
-      <li><a href="handtracking.html" class="nav-link active" data-page="handtracking">✋ Hand Track</a></li>
-      <li><a href="contact.html" class="nav-cta" data-page="contact">Contact</a></li>
-      <li><a href="#" class="nav-link" id="theme-toggle" style="font-size: 16px; padding: 4px 10px;" title="Toggle Day/Night Mode">🌙</a></li>
-    </ul>
-  </nav>
+  <header>
+    <nav class="studio-nav" id="navbar" aria-label="Primary navigation">
+      <a href="index.html" class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>MUKUL.STUDIO</span>
+        <span class="brand-sub">BLENDER 4.5 × AI</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="index.html">3D Studio</a></li>
+        <li><a href="projects.html">Projects</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="skills.html">Skills</a></li>
+        <li><a href="handtracking.html" class="active">Hand Track</a></li>
+        <li><a href="contact.html" class="nav-cta">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
 
   <div class="ht-app">
     <div class="ht-header">
@@ -320,13 +310,14 @@
     </div>
   </div>
 
-  <footer>
+  <footer class="studio-footer">
     <div class="footer-inner">
-      <div class="footer-left">© 2024 Mukul · Hand Tracking powered by MediaPipe & Three.js</div>
+      <div class="footer-meta">© 2026 Mukul Dhankhar · MUKUL.STUDIO · MediaPipe &amp; Three.js</div>
       <div class="footer-links">
-        <a href="https://github.com" target="_blank">GitHub</a>
-        <a href="https://linkedin.com" target="_blank">LinkedIn</a>
-        <a href="mailto:hello@mukul.dev">Email</a>
+        <a href="index.html">3D Studio</a>
+        <a href="mailto:mukuld1511@gmail.com">mukuld1511@gmail.com</a>
+        <a href="projects.html">Projects</a>
+        <a href="contact.html">Contact</a>
       </div>
     </div>
   </footer>
@@ -897,28 +888,6 @@
 
     // Nav
     window.addEventListener('scroll', () => document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50));
-  
-    // Global Theme Switch Logic
-    const themeToggle = document.getElementById('theme-toggle');
-    if (themeToggle) {
-      // Check stored preference
-      const currentTheme = localStorage.getItem('theme') || 'light';
-      if (currentTheme === 'dark') {
-          document.documentElement.setAttribute('data-theme', 'dark');
-          themeToggle.textContent = '☀️';
-          setTimeout(() => window.dispatchEvent(new CustomEvent('theme-changed', { detail: { isDark: true } })), 100);
-      }
-
-      themeToggle.addEventListener('click', (e) => {
-        e.preventDefault();
-        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-        const newTheme = isDark ? 'light' : 'dark';
-        document.documentElement.setAttribute('data-theme', newTheme);
-        localStorage.setItem('theme', newTheme);
-        themeToggle.textContent = isDark ? '🌙' : '☀️';
-        window.dispatchEvent(new CustomEvent('theme-changed', { detail: { isDark: !isDark } }));
-      });
-    }
   </script>
 </body>
 </html>

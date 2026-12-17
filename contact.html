@@ -3,436 +3,220 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Contact Mukul — Get in touch for internships, collaborations, or just to say hi.">
-  <title>Contact · MUKUL</title>
+  <meta name="description" content="Contact Mukul Dhankhar — AI/ML & Agentic Systems Engineer.">
+  <title>Contact · MUKUL.STUDIO</title>
 
-  <script src="https://unpkg.com/three@0.152.2/build/three.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@100;200;300;400;500;600;700;800;900&family=Space+Mono:wght@400;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/studio.css">
 
   <style>
-    :root {
-      --primary: #4F46E5; --primary-dim: rgba(79, 70, 229, 0.15); --secondary: #0EA5E9; --accent: #F43F5E;
-      --accent2: #8B5CF6; --bg: #E8F1F8; --bg-card: rgba(255, 255, 255, 0.65);
-      --text: #0F172A; --text-muted: #334155;
-      --font-display: 'Outfit', sans-serif; --font-mono: 'Space Mono', 'JetBrains Mono', monospace;
-      --border-glass: 1px solid rgba(255, 255, 255, 0.7); --radius: 16px;
-    
-      --sun-1: #FFFBEB; --sun-2: #FFD60A; --orb-2-bg: rgba(255,255,255,0.4);
-      --nav-bg: rgba(255,255,255,0.4); --nav-bg-scrolled: rgba(255,255,255,0.85);
-      --cloud-op: 0.6; --green-op: 1; --bg-top: #A1C4FD; --bg-bot: #C2E9FB;
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 0.95fr 1.25fr;
+      gap: 24px;
+      margin-top: 32px;
+      align-items: start;
     }
-    [data-theme="dark"] {
-      --bg-top: #0A0F1F; --bg-bot: #1A1F35; --bg-card: rgba(12, 15, 30, 0.65);
-      --text: #F8FAFC; --text-muted: #94A3B8; --border-glass: 1px solid rgba(255, 255, 255, 0.08);
-      --sun-1: #E2E8F0; --sun-2: #94A3B8; --orb-2-bg: rgba(79, 70, 229, 0.15);
-      --nav-bg: rgba(10, 15, 31, 0.6); --nav-bg-scrolled: rgba(10, 15, 31, 0.85);
-      --cloud-op: 0.1; --green-op: 0;
+
+    .info-stack {
+      display: grid;
+      gap: 14px;
     }
-    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
-    html{scroll-behavior:smooth}
-    body {background: linear-gradient(135deg, var(--bg-top) 0%, var(--bg-bot) 100%);color:var(--text);font-family:var(--font-display);line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased; transition: background 1.5s ease, color 0.5s ease; }
 
-    #three-bg{position:fixed;inset:0;z-index:0}
-    .scanlines{position:fixed;inset:0;z-index:1;pointer-events:none}
-    .orb{position:fixed;border-radius:50%;pointer-events:none;z-index:1}
-    .orb-1 {width:500px;height:500px;background:radial-gradient(circle, var(--sun-1) 0%, var(--sun-2) 40%, rgba(255,214,10,0) 80%);top:10%;left:50%;transform:translateX(-50%);filter:blur(30px);animation:sunPulse 6s ease-in-out infinite;opacity:0.9; transition: background 1.5s ease; }
-    .orb-2 {width:400px;height:400px;background:var(--orb-2-bg);bottom:-10%;right:-10%;filter:blur(60px); transition: background 1.5s ease; }
-    @keyframes sunPulse{0%,100%{filter:blur(30px) brightness(1);transform:translateX(-50%) scale(1);}50%{filter:blur(45px) brightness(1.1);transform:translateX(-50%) scale(1.05);}}
-
-    nav {display:flex;justify-content:space-between;align-items:center;padding:24px 48px;position:fixed;top:0;left:0;right:0;z-index:100;background:var(--nav-bg);backdrop-filter:blur(20px) saturate(1.4);border-bottom:var(--border-glass);transition:all 0.4s cubic-bezier(0.16,1,0.3,1); transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1), background 1.5s ease; }
-    nav.scrolled {padding:16px 48px;background:var(--nav-bg-scrolled);box-shadow:0 4px 30px rgba(0,0,0,0.05) }
-    .logo{font-size:24px;font-weight:800;letter-spacing:6px;text-transform:uppercase;cursor:pointer;text-decoration:none}
-    .logo-text{background:linear-gradient(135deg,var(--primary),var(--secondary));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
-    .logo-dot{display:inline-block;width:8px;height:8px;background:var(--accent);border-radius:50%;margin-left:2px;animation:pulse 2s ease-in-out infinite;vertical-align:super}
-    @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.5;transform:scale(0.8)}}
-    .nav-links{display:flex;gap:8px;list-style:none;align-items:center}
-    .nav-links a{color:var(--text-muted);text-decoration:none;font-size:11px;letter-spacing:2.5px;text-transform:uppercase;font-family:var(--font-mono);padding:8px 16px;border-radius:8px;transition:all 0.3s ease}
-    .nav-links a:hover,.nav-links a.active{color:var(--primary);background:var(--primary-dim)}
-    .nav-cta{background:linear-gradient(135deg,var(--primary),var(--secondary))!important;color:var(--bg)!important;font-weight:700!important;padding:10px 20px!important;border-radius:10px!important}
-
-    .page-content{position:relative;z-index:2}
-    .container{max-width:1300px;margin:0 auto;padding:0 48px}
-
-    .page-header{padding:160px 0 60px;text-align:center}
-    .page-header h1{font-size:clamp(42px,6vw,72px);font-weight:900;letter-spacing:-2px;margin-bottom:16px}
-    .highlight{background:linear-gradient(135deg,var(--primary),var(--secondary));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
-    .page-header .subtitle{color:var(--text-muted);font-size:18px;max-width:600px;margin:0 auto}
-    .section-label{font-family:var(--font-mono);font-size:11px;letter-spacing:4px;text-transform:uppercase;color:var(--secondary);display:inline-flex;align-items:center;gap:12px}
-    .section-label::before{content:'';width:24px;height:1px;background:var(--secondary)}
-
-    /* Contact layout */
-    .contact-grid{display:grid;grid-template-columns:1fr 1.2fr;gap:48px;padding:40px 0 100px;align-items:start}
-
-    /* Info side */
-    .contact-info{display:flex;flex-direction:column;gap:24px}
-
-    .info-card{background:var(--bg-card);backdrop-filter:blur(20px);border:var(--border-glass);border-radius:var(--radius);padding:28px;display:flex;align-items:flex-start;gap:20px;transition:all 0.35s cubic-bezier(0.16,1,0.3,1)}
-    .info-card:hover{border-color:rgba(0,255,136,0.15);transform:translateY(-3px);box-shadow:0 10px 30px rgba(0,0,0,0.3)}
-
-    .info-icon{width:48px;height:48px;background:var(--primary-dim);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
-    .info-details h4{font-size:14px;font-weight:700;color:var(--text);margin-bottom:4px;letter-spacing:0.5px}
-    .info-details p{font-size:14px;color:var(--text-muted);line-height:1.6}
-    .info-details a{color:var(--primary);text-decoration:none;transition:color 0.3s}
-    .info-details a:hover{color:var(--secondary)}
-    .info-details .small{font-size:12px;color:var(--text-muted);margin-top:4px;font-family:var(--font-mono);letter-spacing:0.5px}
-
-    /* Socials */
-    .social-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:8px}
-    .social-card{background:var(--bg-card);backdrop-filter:blur(20px);border:var(--border-glass);border-radius:12px;padding:20px;display:flex;align-items:center;gap:14px;text-decoration:none;transition:all 0.35s cubic-bezier(0.16,1,0.3,1)}
-    .social-card:hover{border-color:rgba(0,255,136,0.2);transform:translateY(-4px);box-shadow:0 10px 30px rgba(0,0,0,0.3)}
-    .social-card .s-icon{font-size:24px}
-    .social-card .s-name{font-size:13px;font-weight:600;color:var(--text)}
-    .social-card .s-handle{font-family:var(--font-mono);font-size:11px;color:var(--text-muted);letter-spacing:0.5px}
-
-    /* Form side */
-    .contact-form-card{background:var(--bg-card);backdrop-filter:blur(20px);border:var(--border-glass);border-radius:20px;padding:40px;position:relative;overflow:hidden}
-    .contact-form-card::before{content:'';position:absolute;top:-40%;right:-40%;width:100%;height:100%;background:radial-gradient(circle,rgba(0,255,136,0.03),transparent 60%);pointer-events:none}
-
-    .form-title{font-size:22px;font-weight:700;margin-bottom:8px;position:relative}
-    .form-subtitle{font-size:14px;color:var(--text-muted);margin-bottom:32px;position:relative}
-
-    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
-    .form-group{margin-bottom:16px;position:relative}
-    .form-group label{display:block;font-size:12px;font-weight:600;color:var(--text);margin-bottom:8px;letter-spacing:0.5px}
-    .form-group input,.form-group textarea{width:100%;padding:14px 16px;background:rgba(5,8,22,0.6);border:1px solid rgba(255,255,255,0.06);border-radius:10px;color:var(--text);font-family:var(--font-display);font-size:14px;transition:all 0.3s ease;outline:none}
-    .form-group textarea{min-height:140px;resize:vertical}
-    .form-group input:focus,.form-group textarea:focus{border-color:var(--primary);background:rgba(5,8,22,0.8);box-shadow:0 0 0 3px rgba(0,255,136,0.08)}
-    .form-group input::placeholder,.form-group textarea::placeholder{color:rgba(122,131,155,0.6)}
-
-    .submit-btn{width:100%;padding:16px;background:linear-gradient(135deg,var(--primary),var(--secondary));color:var(--bg);border:none;border-radius:12px;font-family:var(--font-mono);font-size:13px;letter-spacing:2px;text-transform:uppercase;font-weight:700;cursor:pointer;transition:all 0.35s cubic-bezier(0.16,1,0.3,1);position:relative}
-    .submit-btn:hover{box-shadow:0 0 40px rgba(0,255,136,0.3);transform:translateY(-2px)}
-    .submit-btn:active{transform:translateY(0)}
-    .submit-btn:disabled{opacity:0.5;cursor:not-allowed;transform:none}
-
-    .success-toast{display:none;padding:16px 20px;background:rgba(0,255,136,0.08);border:1px solid rgba(0,255,136,0.2);border-radius:12px;color:var(--primary);text-align:center;margin-bottom:20px;font-size:14px;font-weight:500;backdrop-filter:blur(10px)}
-    .success-toast.show{display:block;animation:slideIn 0.4s cubic-bezier(0.16,1,0.3,1)}
-    @keyframes slideIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
-
-    /* FAQ */
-    .faq-section{padding:60px 0 100px}
-    .faq-title{font-size:clamp(28px,3vw,40px);font-weight:800;margin-bottom:40px}
-    .faq-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:20px}
-
-    .faq-card{background:var(--bg-card);backdrop-filter:blur(20px);border:var(--border-glass);border-radius:var(--radius);padding:28px;transition:all 0.3s ease;cursor:pointer}
-    .faq-card:hover{border-color:rgba(0,255,136,0.15)}
-    .faq-card h4{font-size:15px;font-weight:700;color:var(--text);margin-bottom:10px;display:flex;align-items:center;gap:10px}
-    .faq-card h4::before{content:'Q';background:var(--primary-dim);color:var(--primary);width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:12px;font-weight:700;flex-shrink:0}
-    .faq-card p{color:var(--text-muted);font-size:14px;line-height:1.7;padding-left:38px}
-
-    .reveal{opacity:0;transform:translateY(40px);transition:all 0.8s cubic-bezier(0.16,1,0.3,1)}
-    .reveal.visible{opacity:1;transform:translateY(0)}
-
-    footer{border-top:var(--border-glass);padding:48px;position:relative;z-index:2}
-    .footer-inner{max-width:1300px;margin:0 auto;display:flex;justify-content:space-between;align-items:center}
-    .footer-left{font-family:var(--font-mono);font-size:12px;color:var(--text-muted)}
-    .footer-links{display:flex;gap:24px}
-    .footer-links a{color:var(--text-muted);text-decoration:none;font-family:var(--font-mono);font-size:12px;transition:color 0.3s}
-    .footer-links a:hover{color:var(--primary)}
-
-    ::-webkit-scrollbar{width:6px}
-    ::-webkit-scrollbar-track{background:var(--bg)}
-    ::-webkit-scrollbar-thumb{background:rgba(0,255,136,0.2);border-radius:3px}
-
-    @media(max-width:1024px){
-      .contact-grid{grid-template-columns:1fr}
+    .info-row {
+      padding: 18px 20px;
+      border-radius: var(--radius-md);
+      background: var(--bg-panel);
+      border: 1px solid var(--border-hairline);
     }
-    @media(max-width:768px){
-      nav{padding:16px 20px}
-      .nav-links{gap:4px}
-      .nav-links a{font-size:10px;padding:6px 10px}
-      .container{padding:0 20px}
-      .form-row{grid-template-columns:1fr}
-      .social-cards{grid-template-columns:1fr}
-      .faq-grid{grid-template-columns:1fr}
-      .footer-inner{flex-direction:column;gap:20px;text-align:center}
+
+    .info-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent-cyan);
+      margin-bottom: 4px;
     }
-  
-    .nature-layer { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
-    .cloud { position: absolute; background: #fff; border-radius: 50%; filter: blur(40px); opacity: var(--cloud-op); transition: opacity 1.5s ease; }
-    .cloud-1 { width: 500px; height: 150px; top: 15%; left: 5%; animation: floatCloud 22s infinite alternate; }
-    .cloud-2 { width: 400px; height: 120px; top: 25%; right: 10%; animation: floatCloud 18s infinite alternate-reverse; }
-    .cloud-3 { width: 600px; height: 200px; top: 5%; left: 50%; animation: floatCloud 25s infinite alternate; }
-    .greenery { position: absolute; bottom: -50px; left: -10%; right: -10%; height: 35vh; background: radial-gradient(ellipse at bottom, rgba(34, 197, 94, 0.25) 0%, rgba(16, 185, 129, 0.1) 40%, transparent 70%); filter: blur(30px); opacity: var(--green-op); transition: opacity 1.5s ease; }
-    @keyframes floatCloud { 0% { transform: translateY(0) translateX(0); } 100% { transform: translateY(-20px) translateX(30px); } }
-    </style>
+
+    .info-val {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    .form-two {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .field input,
+    .field textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      background: rgba(6, 10, 18, 0.85);
+      color: var(--text-primary);
+      font-family: var(--font-display);
+      font-size: 14px;
+    }
+
+    .field textarea {
+      min-height: 130px;
+      resize: vertical;
+    }
+
+    .toast-ok {
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.12);
+      color: #a7f3d0;
+      font-size: 13px;
+    }
+
+    @media (max-width: 860px) {
+      .contact-grid,
+      .form-two {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
 </head>
 <body>
-  <canvas id="three-bg"></canvas>
-  <div class="scanlines"></div>
-  <div class="nature-layer">
-    <div class="cloud cloud-1"></div>
-    <div class="cloud cloud-2"></div>
-    <div class="cloud cloud-3"></div>
-    <div class="greenery"></div>
-  </div>
-  <div class="orb orb-1"></div>
-  <div class="orb orb-2"></div>
+  <canvas id="studio-canvas-bg" class="studio-canvas-bg" aria-hidden="true"></canvas>
 
-  <nav id="navbar">
-    <a href="index.html" class="logo"><span class="logo-text">MUKUL</span><span class="logo-dot"></span></a>
-    <ul class="nav-links">
-      <li><a href="index.html" class="nav-link" data-page="home">Home</a></li>
-      <li><a href="about.html" class="nav-link" data-page="about">About</a></li>
-      <li><a href="projects.html" class="nav-link" data-page="projects">Projects</a></li>
-      <li><a href="skills.html" class="nav-link" data-page="skills">Skills</a></li>
-      <li><a href="handtracking.html" class="nav-link" data-page="handtracking">✋ Hand Track</a></li>
-      <li><a href="contact.html" class="nav-cta active" data-page="contact">Contact</a></li>
-      <li><a href="#" class="nav-link" id="theme-toggle" style="font-size: 16px; padding: 4px 10px;">🌙</a></li>
-    </ul>
-  </nav>
+  <header>
+    <nav class="studio-nav" id="navbar" aria-label="Primary navigation">
+      <a href="index.html" class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>MUKUL.STUDIO</span>
+        <span class="brand-sub">BLENDER 4.5 × AI</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="index.html">3D Studio</a></li>
+        <li><a href="projects.html">Projects</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="skills.html">Skills</a></li>
+        <li><a href="handtracking.html">Hand Track</a></li>
+        <li><a href="contact.html" class="nav-cta active">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
 
-  <div class="page-content">
-    <div class="container">
-      <div class="page-header">
-        <span class="section-label">Let's Connect</span>
-        <h1>Get In <span class="highlight">Touch</span></h1>
-        <p class="subtitle">Have a project in mind or just want to chat? I'd love to hear from you.</p>
-      </div>
+  <main class="page-shell">
+    <div class="container section-block">
+      <div class="eyebrow">Direct Channel</div>
+      <h1 class="page-title">Initiate a <span class="accent-grad">Collaboration</span></h1>
+      <p class="page-lead">
+        Open to AI/ML engineering roles, agentic workflow architecture, RAG systems, and spatial 3D/XR collaborations.
+      </p>
 
       <div class="contact-grid">
-        <!-- Info side -->
-        <div class="contact-info">
-          <div class="info-card reveal">
-            <div class="info-icon">📧</div>
-            <div class="info-details">
-              <h4>Email</h4>
-              <p><a href="mailto:hello@mukul.dev">hello@mukul.dev</a></p>
-              <p class="small">Usually respond within 24–48 hours</p>
-            </div>
+        <div class="info-stack">
+          <div class="info-row">
+            <div class="info-label">Email</div>
+            <div class="info-val"><a href="mailto:mukuld1511@gmail.com">mukuld1511@gmail.com</a></div>
           </div>
-
-          <div class="info-card reveal">
-            <div class="info-icon">📍</div>
-            <div class="info-details">
-              <h4>Location</h4>
-              <p>Delhi, India</p>
-              <p class="small">Open for remote work worldwide</p>
-            </div>
+          <div class="info-row">
+            <div class="info-label">Phone</div>
+            <div class="info-val"><a href="tel:+919599207082">+91 9599207082</a></div>
           </div>
-
-          <div class="info-card reveal">
-            <div class="info-icon">⏰</div>
-            <div class="info-details">
-              <h4>Availability</h4>
-              <p>Open to internships & collaborations</p>
-              <p class="small">Currently available for new projects</p>
-            </div>
+          <div class="info-row">
+            <div class="info-label">Base</div>
+            <div class="info-val">Delhi / Panipat, India · Remote Worldwide</div>
           </div>
-
-          <div class="social-cards reveal">
-            <a href="https://github.com" target="_blank" class="social-card">
-              <span class="s-icon">🔗</span>
-              <div>
-                <div class="s-name">GitHub</div>
-                <div class="s-handle">@mukul</div>
-              </div>
-            </a>
-            <a href="https://linkedin.com" target="_blank" class="social-card">
-              <span class="s-icon">💼</span>
-              <div>
-                <div class="s-name">LinkedIn</div>
-                <div class="s-handle">in/mukul</div>
-              </div>
-            </a>
-            <a href="https://twitter.com" target="_blank" class="social-card">
-              <span class="s-icon">𝕏</span>
-              <div>
-                <div class="s-name">Twitter</div>
-                <div class="s-handle">@mukul</div>
-              </div>
-            </a>
-            <a href="https://instagram.com" target="_blank" class="social-card">
-              <span class="s-icon">📸</span>
-              <div>
-                <div class="s-name">Instagram</div>
-                <div class="s-handle">@mukul</div>
-              </div>
-            </a>
+          <div class="info-row">
+            <div class="info-label">Availability</div>
+            <div class="info-val">AI/ML Internships, Agentic Systems &amp; XR Builds</div>
           </div>
         </div>
 
-        <!-- Form side -->
-        <div class="contact-form-card reveal">
-          <div class="success-toast" id="successToast">✓ Message sent successfully! I'll get back to you soon.</div>
+        <section class="studio-card">
+          <h2 style="font-size:22px;margin-bottom:6px;">Send a Studio Brief</h2>
+          <p style="font-size:14px;color:var(--text-secondary);margin-bottom:18px;">
+            Compose your message below or launch directly into your mail client.
+          </p>
 
-          <h3 class="form-title">Send a Message</h3>
-          <p class="form-subtitle">Fill out the form and I'll respond as soon as possible.</p>
-
-          <form id="contactForm">
-            <div class="form-row">
-              <div class="form-group">
-                <label for="name">Full Name</label>
-                <input type="text" id="name" name="name" placeholder="John Doe" required>
+          <form class="form-grid" id="contactForm">
+            <div class="toast-ok" id="successToast" hidden>
+              Brief prepared — opening your email client for mukuld1511@gmail.com.
+            </div>
+            <div class="form-two">
+              <div class="field">
+                <label for="name">Name</label>
+                <input type="text" id="name" name="name" autocomplete="name" placeholder="Your name" required>
               </div>
-              <div class="form-group">
-                <label for="email">Email Address</label>
-                <input type="email" id="email" name="email" placeholder="john@example.com" required>
+              <div class="field">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" autocomplete="email" inputmode="email" placeholder="you@company.com" required>
               </div>
             </div>
-            <div class="form-group">
+            <div class="field">
               <label for="subject">Subject</label>
-              <input type="text" id="subject" name="subject" placeholder="Project collaboration" required>
+              <input type="text" id="subject" name="subject" placeholder="AI Agentic Pipeline / Collaboration" required>
             </div>
-            <div class="form-group">
+            <div class="field">
               <label for="message">Message</label>
-              <textarea id="message" name="message" placeholder="Tell me about your project, timeline, and budget..." required></textarea>
+              <textarea id="message" name="message" placeholder="Share scope, stack, or opportunity details..." required></textarea>
             </div>
-            <button type="submit" class="submit-btn" id="submitBtn">Send Message →</button>
+            <div>
+              <button type="submit" class="btn-studio primary">Send Message →</button>
+            </div>
           </form>
-        </div>
+        </section>
       </div>
-
-      <!-- FAQ -->
-      <section class="faq-section">
-        <h2 class="faq-title reveal">Frequently Asked <span class="highlight">Questions</span></h2>
-        <div class="faq-grid">
-          <div class="faq-card reveal">
-            <h4>What's your typical response time?</h4>
-            <p>I respond to all inquiries within 24–48 hours. For urgent matters, include "URGENT" in the subject line.</p>
-          </div>
-          <div class="faq-card reveal">
-            <h4>Are you open to collaborations?</h4>
-            <p>Yes! I'm available for internships and collaborations in AR/XR development, full-stack engineering, and creative tech projects.</p>
-          </div>
-          <div class="faq-card reveal">
-            <h4>What's your project process?</h4>
-            <p>Discovery → Proposal → Design → Development → Testing → Launch. I keep you involved at every stage with regular updates.</p>
-          </div>
-          <div class="faq-card reveal">
-            <h4>What technologies do you work with?</h4>
-            <p>React, Next.js, TypeScript, Three.js, Unity, TensorFlow, Computer Vision, Python, Node.js, and more. I choose the best tools for each project's needs.</p>
-          </div>
-        </div>
-      </section>
     </div>
-  </div>
+  </main>
 
-  <footer>
+  <footer class="studio-footer">
     <div class="footer-inner">
-      <div class="footer-left">© 2026 Mukul · Crafted with code & creativity</div>
+      <div class="footer-meta">© 2026 Mukul Dhankhar · MUKUL.STUDIO</div>
       <div class="footer-links">
-        <a href="https://github.com" target="_blank">GitHub</a>
-        <a href="https://linkedin.com" target="_blank">LinkedIn</a>
-        <a href="https://twitter.com" target="_blank">Twitter</a>
-        <a href="mailto:hello@mukul.dev">Email</a>
+        <a href="index.html">3D Studio</a>
+        <a href="mailto:mukuld1511@gmail.com">mukuld1511@gmail.com</a>
+        <a href="projects.html">Projects</a>
+        <a href="about.html">About</a>
       </div>
     </div>
   </footer>
 
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+  <script src="assets/js/studio-bg.js"></script>
   <script>
-    // Three.js connected nodes
-    (function() {
-      const canvas = document.getElementById('three-bg');
-      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-      renderer.setSize(window.innerWidth, window.innerHeight);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    const nav = document.getElementById('navbar');
+    window.addEventListener('scroll', () => nav.classList.toggle('scrolled', window.scrollY > 30));
 
-      const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
-      camera.position.z = 7;
-
-      const sunGeo = new THREE.IcosahedronGeometry(1.5, 4);
-      const sunMat = new THREE.MeshBasicMaterial({ color: 0xFFD700, wireframe: true, transparent: true, opacity: 0.15 });
-      const sun = new THREE.Mesh(sunGeo, sunMat);
-      scene.add(sun);
-      
-      const particleCount = 1000;
-      const pos = new Float32Array(particleCount * 3);
-      for (let i = 0; i < particleCount; i++) {
-        pos[i*3] = (Math.random() - 0.5) * 30;
-        pos[i*3+1] = (Math.random() - 0.5) * 30;
-        pos[i*3+2] = (Math.random() - 0.5) * 30;
-      }
-      const geo = new THREE.BufferGeometry();
-      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-      const particles = new THREE.Points(geo, new THREE.PointsMaterial({ size: 0.04, color: 0xffffff, transparent: true, opacity: 0.5, blending: THREE.NormalBlending }));
-      scene.add(particles);
-
-      function animate() {
-        requestAnimationFrame(animate);
-        const t = performance.now() * 0.001;
-        sun.rotation.x = t * 0.1;
-        sun.rotation.y = t * 0.15;
-        particles.rotation.y = t * 0.03;
-        particles.position.y = Math.sin(t * 0.2) * 0.5;
-        renderer.render(scene, camera);
-      }
-      animate();
-
-      window.addEventListener('resize', () => {
-        camera.aspect = window.innerWidth / window.innerHeight;
-        camera.updateProjectionMatrix();
-        renderer.setSize(window.innerWidth, window.innerHeight);
-      });
-
-      // Theme Switch Logic WebGL Hook
-      window.addEventListener('theme-changed', (e) => {
-        const dark = e.detail.isDark;
-        if(typeof sunMat !== 'undefined') gsap.to(sunMat.color, { r: dark ? 0.88 : 1, g: dark ? 0.91 : 0.84, b: dark ? 0.94 : 0, duration: 1.5 });
-        if(typeof particles !== 'undefined' && particles.material) gsap.to(particles.material.color, { r: dark ? 0.4 : 1, g: dark ? 0.7 : 1, b: dark ? 1 : 1, duration: 1.5 });
-      });
-    
-    })();
-
-    gsap.registerPlugin(ScrollTrigger);
-    document.querySelectorAll('.reveal').forEach(el => {
-      ScrollTrigger.create({
-        trigger: el,
-        start: 'top 88%',
-        onEnter: () => gsap.to(el, { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out' }),
-      });
-    });
-
-    // Form
     const form = document.getElementById('contactForm');
     const toast = document.getElementById('successToast');
-    const submitBtn = document.getElementById('submitBtn');
-
-    form.addEventListener('submit', e => {
+    form.addEventListener('submit', (e) => {
       e.preventDefault();
-      submitBtn.disabled = true;
-      submitBtn.textContent = 'SENDING...';
-
-      setTimeout(() => {
-        toast.classList.add('show');
-        form.reset();
-        submitBtn.disabled = false;
-        submitBtn.textContent = 'SEND MESSAGE →';
-        setTimeout(() => toast.classList.remove('show'), 5000);
-      }, 1200);
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const subject = document.getElementById('subject').value.trim();
+      const message = document.getElementById('message').value.trim();
+      toast.hidden = false;
+      const body = encodeURIComponent(`From: ${name} (${email})\n\n${message}`);
+      window.location.href = `mailto:mukuld1511@gmail.com?subject=${encodeURIComponent(subject)}&body=${body}`;
     });
-
-    // Nav
-    window.addEventListener('scroll', () => document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50));
-    function setActiveNav() {
-      const p = window.location.pathname.split('/').pop() || 'index.html';
-      document.querySelectorAll('.nav-link').forEach(l => l.classList.toggle('active', l.getAttribute('href') === p));
-    }
-    setActiveNav();
-  
-    // Global Theme Switch Logic
-    const themeToggle = document.getElementById('theme-toggle');
-    if (themeToggle) {
-      // Check stored preference
-      const currentTheme = localStorage.getItem('theme') || 'light';
-      if (currentTheme === 'dark') {
-          document.documentElement.setAttribute('data-theme', 'dark');
-          themeToggle.textContent = '☀️';
-          setTimeout(() => window.dispatchEvent(new CustomEvent('theme-changed', { detail: { isDark: true } })), 100);
-      }
-
-      themeToggle.addEventListener('click', (e) => {
-        e.preventDefault();
-        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-        const newTheme = isDark ? 'light' : 'dark';
-        document.documentElement.setAttribute('data-theme', newTheme);
-        localStorage.setItem('theme', newTheme);
-        themeToggle.textContent = isDark ? '🌙' : '☀️';
-        window.dispatchEvent(new CustomEvent('theme-changed', { detail: { isDark: !isDark } }));
-      });
-    }
   </script>
 </body>
 </html>
