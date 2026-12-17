@@ -1,130 +1,114 @@
-import { useEffect, useRef, useState, type MutableRefObject } from 'react';
+import { useEffect, useState, type MutableRefObject } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
-import { REDUCED_MOTION_QUERY } from './constants';
+import { CHAPTER_COUNT } from './constants';
 
 gsap.registerPlugin(ScrollTrigger);
 
 export interface ScrollProgressState {
   progress: number;
   activeChapter: number;
-  reducedMotion: boolean;
   progressRef: MutableRefObject<number>;
+  reducedMotion: boolean;
 }
 
-type Subscriber = (progress: number) => void;
-
+const PROGRESS_EVENT = 'latent:scroll-progress';
 const sharedProgressRef: MutableRefObject<number> = { current: 0 };
-const subscribers = new Set<Subscriber>();
-let refCount = 0;
-let teardownShared: (() => void) | null = null;
-let activeReducedMotion = false;
+let mountCount = 0;
+let teardown: (() => void) | null = null;
+let mountedReducedMotion = false;
 
-const computeChapter = (p: number): number =>
-  Math.min(4, Math.max(0, Math.floor(p * 5)));
-
-function getPrefersReducedMotion(): boolean {
+function getReducedMotion(): boolean {
   if (typeof window === 'undefined' || !window.matchMedia) return false;
-  return window.matchMedia(REDUCED_MOTION_QUERY).matches;
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-function mountSharedScroll(reducedMotion: boolean): () => void {
-  const notifyAll = (raw: number) => {
-    const clamped = Math.min(1, Math.max(0, raw));
-    sharedProgressRef.current = clamped;
-    subscribers.forEach((cb) => cb(clamped));
-  };
+function toChapterIndex(progress: number): number {
+  return Math.min(CHAPTER_COUNT - 1, Math.max(0, Math.floor(progress * CHAPTER_COUNT)));
+}
 
-  const trigger = ScrollTrigger.create({
-    trigger: document.documentElement,
+function emitProgress(raw: number) {
+  const clamped = Math.min(1, Math.max(0, raw));
+  sharedProgressRef.current = clamped;
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent<number>(PROGRESS_EVENT, { detail: clamped }));
+  }
+}
+
+function setupScrollSync(reducedMotion: boolean): () => void {
+  const st = ScrollTrigger.create({
+    trigger: document.body,
     start: 'top top',
     end: 'bottom bottom',
-    onUpdate: (self) => notifyAll(self.progress),
+    onUpdate: (self) => emitProgress(self.progress),
   });
 
   if (reducedMotion) {
-    notifyAll(trigger.progress);
-    return () => {
-      trigger.kill();
-    };
+    emitProgress(st.progress);
+    return () => st.kill();
   }
 
   const lenis = new Lenis({ duration: 1.0, smoothWheel: true });
   lenis.on('scroll', ScrollTrigger.update);
 
-  const onTick = (time: number) => {
-    lenis.raf(time * 1000);
-  };
+  const onTick = (time: number) => lenis.raf(time * 1000);
   gsap.ticker.add(onTick);
   gsap.ticker.lagSmoothing(0);
-  notifyAll(trigger.progress);
+  emitProgress(st.progress);
 
   return () => {
     gsap.ticker.remove(onTick);
     lenis.destroy();
-    trigger.kill();
+    st.kill();
   };
 }
 
 export function useScrollProgress(): ScrollProgressState {
-  const [reducedMotion, setReducedMotion] = useState<boolean>(getPrefersReducedMotion);
-  const [progress, setProgress] = useState<number>(sharedProgressRef.current);
-  const [activeChapter, setActiveChapter] = useState<number>(() =>
-    computeChapter(sharedProgressRef.current),
-  );
-  const lastCommittedRef = useRef<number>(-1);
+  const [reducedMotion, setReducedMotion] = useState<boolean>(getReducedMotion);
+  const [progress, setProgress] = useState<number>(() => sharedProgressRef.current);
 
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return;
-    const mq = window.matchMedia(REDUCED_MOTION_QUERY);
-    const onChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
-    setReducedMotion(mq.matches);
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => setReducedMotion(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
   }, []);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
-    const handleProgress: Subscriber = (clamped) => {
-      const nextChapter = computeChapter(clamped);
-      setActiveChapter((prev) => (prev === nextChapter ? prev : nextChapter));
-      if (
-        Math.abs(clamped - lastCommittedRef.current) >= 0.004 ||
-        clamped === 0 ||
-        clamped === 1
-      ) {
-        lastCommittedRef.current = clamped;
-        setProgress(clamped);
-      }
+    const onProgress = (e: Event) => {
+      const next = (e as CustomEvent<number>).detail;
+      setProgress((prev) => (Math.abs(prev - next) >= 0.002 || next === 0 || next === 1 ? next : prev));
     };
 
-    subscribers.add(handleProgress);
-    if (refCount === 0 || activeReducedMotion !== reducedMotion) {
-      teardownShared?.();
-      activeReducedMotion = reducedMotion;
-      teardownShared = mountSharedScroll(reducedMotion);
-    } else {
-      handleProgress(sharedProgressRef.current);
+    window.addEventListener(PROGRESS_EVENT, onProgress);
+
+    if (mountCount === 0 || mountedReducedMotion !== reducedMotion) {
+      teardown?.();
+      mountedReducedMotion = reducedMotion;
+      teardown = setupScrollSync(reducedMotion);
     }
-    refCount += 1;
+    mountCount += 1;
 
     return () => {
-      subscribers.delete(handleProgress);
-      refCount -= 1;
-      if (refCount <= 0) {
-        refCount = 0;
-        teardownShared?.();
-        teardownShared = null;
+      window.removeEventListener(PROGRESS_EVENT, onProgress);
+      mountCount -= 1;
+      if (mountCount <= 0) {
+        mountCount = 0;
+        teardown?.();
+        teardown = null;
       }
     };
   }, [reducedMotion]);
 
   return {
     progress,
-    activeChapter,
-    reducedMotion,
+    activeChapter: toChapterIndex(progress),
     progressRef: sharedProgressRef,
+    reducedMotion,
   };
 }

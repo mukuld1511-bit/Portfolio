@@ -1,144 +1,109 @@
-import { Suspense, useEffect, useMemo, useState, type MutableRefObject } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { Environment } from '@react-three/drei';
-import * as THREE from 'three';
-import { CAMERA_KEYFRAMES, DESKTOP_MEDIA_QUERY } from './constants';
+import { Bloom, EffectComposer } from '@react-three/postprocessing';
+import type * as THREE from 'three';
 import { CameraRig } from './CameraRig';
-import { ModelErrorBoundary } from './ModelErrorBoundary';
-import { supportsWebGL } from './dispose';
+import { COLORS } from './constants';
+import { Fallback, FallbackImage, supportsWebGL } from './Fallback';
+import { ParticleField } from './ParticleField';
 import { useScrollProgress } from './useScrollProgress';
-import { LLMServer } from './Chapters/LLMServer';
-import { CVCamera } from './Chapters/CVCamera';
-import { DiffusionEasel } from './Chapters/DiffusionEasel';
-import { RoboticsArm } from './Chapters/RoboticsArm';
-import { ProjectsShelf } from './Chapters/ProjectsShelf';
+import { CameraLens } from './Chapters/CameraLens';
+import { DiffusionCloud } from './Chapters/DiffusionCloud';
+import { NeuralCore } from './Chapters/NeuralCore';
+import { ProjectOrbit } from './Chapters/ProjectOrbit';
+import { RobotArm } from './Chapters/RobotArm';
+import '../styles/scene.css';
 
-export interface SceneRootProps {
-  activeChapter?: number;
-  progress?: number;
-  progressRef?: MutableRefObject<number>;
-  reducedMotion?: boolean;
+function useViewportState() {
+  const [isDesktop, setIsDesktop] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 768 : true,
+  );
+  const [hasWebGL, setHasWebGL] = useState<boolean>(() => supportsWebGL());
+  const [isVisible, setIsVisible] = useState<boolean>(() =>
+    typeof document !== 'undefined' ? !document.hidden : true,
+  );
+
+  useEffect(() => {
+    setHasWebGL(supportsWebGL());
+    const onResize = () => setIsDesktop(window.innerWidth >= 768);
+    const onVisibility = () => setIsVisible(!document.hidden);
+    window.addEventListener('resize', onResize);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.removeEventListener('resize', onResize);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, []);
+
+  return { isDesktop, hasWebGL, isVisible };
 }
 
-function ServerFloorPlane() {
-  const gridHelper = useMemo(() => {
-    const grid = new THREE.GridHelper(36, 36, '#232A34', '#181E27');
-    const mats = Array.isArray(grid.material) ? grid.material : [grid.material];
-    for (const mat of mats) {
-      mat.transparent = true;
-      mat.opacity = 0.45;
-    }
-    return grid;
-  }, []);
+export function SceneRoot() {
+  const { progress, activeChapter, reducedMotion } = useScrollProgress();
+  const { isDesktop, hasWebGL, isVisible } = useViewportState();
+  const glRef = useRef<THREE.WebGLRenderer | null>(null);
+
+  const showDebug =
+    typeof window !== 'undefined' &&
+    import.meta.env.DEV &&
+    new URLSearchParams(window.location.search).get('debug') === '1';
 
   useEffect(() => {
     return () => {
-      gridHelper.geometry.dispose();
-      const mats = Array.isArray(gridHelper.material)
-        ? gridHelper.material
-        : [gridHelper.material];
-      for (const m of mats) m.dispose();
+      glRef.current?.dispose();
+      glRef.current = null;
     };
-  }, [gridHelper]);
-
-  return (
-    <group position={[0, -0.5, 0]}>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[36, 36]} />
-        <shadowMaterial transparent opacity={0.5} color="#040609" />
-      </mesh>
-      <primitive object={gridHelper} position={[0, 0.005, 0]} />
-    </group>
-  );
-}
-
-function useDesktopWebGL(): boolean {
-  const [enabled, setEnabled] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return false;
-    return window.matchMedia(DESKTOP_MEDIA_QUERY).matches && supportsWebGL();
-  });
-
-  useEffect(() => {
-    if (typeof window === 'undefined' || !window.matchMedia) return;
-    const mq = window.matchMedia(DESKTOP_MEDIA_QUERY);
-    const update = () => setEnabled(mq.matches && supportsWebGL());
-    update();
-    mq.addEventListener('change', update);
-    return () => mq.removeEventListener('change', update);
   }, []);
 
-  return enabled;
-}
-
-export function SceneRoot(props: SceneRootProps) {
-  const desktopWebGL = useDesktopWebGL();
-  const scroll = useScrollProgress();
-
-  const activeChapter = props.activeChapter ?? scroll.activeChapter;
-  const progress = props.progress ?? scroll.progress;
-  const progressRef = props.progressRef ?? scroll.progressRef;
-  const reducedMotion = props.reducedMotion ?? scroll.reducedMotion;
-
-  if (!desktopWebGL) return null;
+  if (!hasWebGL) {
+    return <FallbackImage />;
+  }
 
   return (
-    <div
-      aria-hidden="true"
-      style={{
-        position: 'fixed',
-        inset: 0,
-        pointerEvents: 'none',
-        zIndex: 1,
-      }}
-    >
-      <Canvas
-        shadows
-        dpr={[1, 1.75]}
-        gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}
-        camera={{
-          position: CAMERA_KEYFRAMES[0].position,
-          fov: 40,
-          near: 0.1,
-          far: 80,
-        }}
-        style={{ pointerEvents: 'none', background: 'transparent' }}
-      >
-        <directionalLight
-          color="#E6EDF3"
-          intensity={1.0}
-          position={[3, 9, 4]}
-          castShadow
-          shadow-mapSize={[2048, 2048]}
-          shadow-camera-near={1}
-          shadow-camera-far={25}
-          shadow-camera-left={-7}
-          shadow-camera-right={7}
-          shadow-camera-top={7}
-          shadow-camera-bottom={-7}
-        />
-        <directionalLight color="#58A6FF" intensity={0.3} position={[-6, 3, 4]} />
-        <directionalLight color="#58A6FF" intensity={0.3} position={[6, 2, -4]} />
+    <>
+      <div className="scene-root" aria-hidden="true">
+        <Canvas
+          dpr={[1, 1.75]}
+          frameloop={isVisible ? 'always' : 'demand'}
+          camera={{ fov: 45, position: [0, 0, 8] }}
+          gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
+          onCreated={({ gl }) => {
+            glRef.current = gl;
+          }}
+        >
+          <ambientLight intensity={0.45} />
+          <directionalLight position={[4, 6, 5]} intensity={1.1} color="#E8ECF5" />
+          <pointLight position={[-4, -2, 3]} intensity={0.8} color={COLORS.cyan} />
+          <pointLight position={[4, 2, -2]} intensity={0.6} color={COLORS.violet} />
 
-        <ModelErrorBoundary fallback={null}>
           <Suspense fallback={null}>
-            <Environment preset="warehouse" environmentIntensity={0.3} />
+            {isDesktop ? (
+              <>
+                <CameraRig />
+                <ParticleField reducedMotion={reducedMotion} />
+                <NeuralCore activeChapter={activeChapter} reducedMotion={reducedMotion} />
+                <CameraLens activeChapter={activeChapter} reducedMotion={reducedMotion} />
+                <DiffusionCloud activeChapter={activeChapter} reducedMotion={reducedMotion} />
+                <RobotArm activeChapter={activeChapter} reducedMotion={reducedMotion} />
+                <ProjectOrbit activeChapter={activeChapter} reducedMotion={reducedMotion} />
+                <EffectComposer multisampling={0}>
+                  <Bloom intensity={0.6} luminanceThreshold={0.2} mipmapBlur />
+                </EffectComposer>
+              </>
+            ) : (
+              <Fallback name="mobile_fallback" position={[0, 0, 2]} color={COLORS.cyan} />
+            )}
           </Suspense>
-        </ModelErrorBoundary>
+        </Canvas>
+      </div>
 
-        <CameraRig
-          progress={progress}
-          progressRef={progressRef}
-          reducedMotion={reducedMotion}
-        />
-
-        <ServerFloorPlane />
-
-        <LLMServer active={activeChapter === 0} reducedMotion={reducedMotion} />
-        <CVCamera active={activeChapter === 1} reducedMotion={reducedMotion} />
-        <DiffusionEasel active={activeChapter === 2} reducedMotion={reducedMotion} />
-        <RoboticsArm active={activeChapter === 3} reducedMotion={reducedMotion} />
-        <ProjectsShelf active={activeChapter === 4} reducedMotion={reducedMotion} />
-      </Canvas>
-    </div>
+      {showDebug && (
+        <div className="scene-debug" aria-live="off">
+          progress: {progress.toFixed(3)} | chapter: {activeChapter}
+        </div>
+      )}
+    </>
   );
 }
+
+export default SceneRoot;

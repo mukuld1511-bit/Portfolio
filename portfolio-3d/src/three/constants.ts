@@ -1,52 +1,53 @@
-export type Vec3 = [number, number, number];
+export const CHAPTER_COUNT = 5;
+
+export const COLORS = {
+  cyan: '#2EE6FF',
+  violet: '#8B5CF6',
+  orange: '#FF7A1A',
+  bg: '#05060A',
+} as const;
 
 export interface CameraKeyframe {
-  position: Vec3;
-  target: Vec3;
+  position: [number, number, number];
+  lookAt: [number, number, number];
+  objectPos: [number, number, number];
 }
 
-export const CHAPTER_POSITIONS: readonly Vec3[] = [
-  [0.8, -0.45, 0.0],
-  [0.9, -0.45, -0.6],
-  [0.7, -0.45, -1.2],
-  [0.9, -0.45, -1.8],
-  [0.8, -0.45, -2.4],
-];
-
-// Gentle arc across the 5 chapters: x alternates -2 / 2, z in 6..9, y in -0.5..0.5
+// 5 keyframes along a gentle arc: x alternates -2 / 2, z in [6, 9], y in [-0.5, 0.5]
 export const CAMERA_KEYFRAMES: readonly CameraKeyframe[] = [
-  { position: [-2, 0.4, 8.4], target: [-0.2, 0.1, 0.0] },
-  { position: [2, -0.3, 7.2], target: [-0.1, 0.0, -0.6] },
-  { position: [-2, 0.5, 6.4], target: [-0.2, 0.1, -1.2] },
-  { position: [2, -0.5, 7.6], target: [-0.1, 0.0, -1.8] },
-  { position: [-2, 0.2, 8.8], target: [-0.2, 0.1, -2.4] },
+  {
+    position: [-2, -0.5, 8.8],
+    lookAt: [-0.6, -0.2, 4.0],
+    objectPos: [0.35, -0.2, 3.8],
+  },
+  {
+    position: [2, -0.2, 7.6],
+    lookAt: [0.8, 0.0, 2.8],
+    objectPos: [-0.15, 0.0, 2.6],
+  },
+  {
+    position: [-2, 0.15, 6.4],
+    lookAt: [-0.7, 0.15, 1.6],
+    objectPos: [0.25, 0.15, 1.5],
+  },
+  {
+    position: [2, 0.35, 7.4],
+    lookAt: [0.7, 0.25, 2.6],
+    objectPos: [-0.2, 0.2, 2.4],
+  },
+  {
+    position: [-2, 0.5, 8.6],
+    lookAt: [-0.6, 0.35, 3.8],
+    objectPos: [0.35, 0.3, 3.6],
+  },
 ];
 
-export const CHAPTER_MODEL_URLS = {
-  llm: '/models/neural_core.glb',
-  cv: '/models/camera_lens.glb',
-  diffusion: '/models/diffusion_cloud.glb',
-  robotics: '/models/robot_arm.glb',
-  projects: '/models/project_orbit.glb',
+export const MODEL_PATHS = {
+  neuralCore: '/models/neural_core.glb',
+  cameraLens: '/models/camera_lens.glb',
+  diffusionCloud: '/models/diffusion_cloud.glb',
+  robotArm: '/models/robot_arm.glb',
+  projectOrbit: '/models/project_orbit.glb',
 } as const;
-
-export const FIELD_OFFICE_MODELS = {
-  shell: '/models/fieldoffice/building_shell.glb',
-  hallWall: '/models/fieldoffice/hall_wall.glb',
-  plaque: '/models/fieldoffice/plaque.glb',
-  trophy: '/models/fieldoffice/trophy.glb',
-} as const;
-
-export const OVERHEAD_CAM_START: CameraKeyframe = {
-  position: [0, 12.5, 13.5],
-  target: [0, 0.2, -0.4],
-};
-
-export const OVERHEAD_CAM_END: CameraKeyframe = {
-  position: [5.4, 6.6, 7.4],
-  target: [0, 0.2, -0.4],
-};
 
 export const DRACO_PATH = '/draco/';
-export const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
-export const DESKTOP_MEDIA_QUERY = '(min-width: 768px)';

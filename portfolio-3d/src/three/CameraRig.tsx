@@ -1,58 +1,43 @@
-import { useRef, type MutableRefObject } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { CAMERA_KEYFRAMES } from './constants';
+import { useScrollProgress } from './useScrollProgress';
 
-export interface CameraRigProps {
-  progress?: number;
-  progressRef?: MutableRefObject<number>;
-  reducedMotion?: boolean;
-}
-
-const LERP_FACTOR = 0.08;
-
-export function CameraRig({
-  progress = 0,
-  progressRef,
-  reducedMotion = false,
-}: CameraRigProps) {
+export function CameraRig() {
   const { camera } = useThree();
+  const { activeChapter, progressRef, reducedMotion } = useScrollProgress();
+
   const desiredPos = useRef(new THREE.Vector3());
-  const desiredTarget = useRef(new THREE.Vector3());
-  const currentTarget = useRef(new THREE.Vector3(...CAMERA_KEYFRAMES[0].target));
-  const scratchA = useRef(new THREE.Vector3());
-  const scratchB = useRef(new THREE.Vector3());
+  const desiredLook = useRef(new THREE.Vector3());
+  const currentLook = useRef(new THREE.Vector3(...CAMERA_KEYFRAMES[0].lookAt));
 
-  useFrame((_, delta) => {
-    const raw = progressRef ? progressRef.current : progress;
-    const clamped = Math.min(1, Math.max(0, raw));
-    const maxIdx = CAMERA_KEYFRAMES.length - 1;
-    const scaled = clamped * maxIdx;
-    const idx = Math.min(maxIdx - 1, Math.floor(scaled));
-    const alpha = scaled - idx;
+  const { posCurve, lookCurve } = useMemo(() => {
+    const posPts = CAMERA_KEYFRAMES.map((k) => new THREE.Vector3(...k.position));
+    const lookPts = CAMERA_KEYFRAMES.map((k) => new THREE.Vector3(...k.lookAt));
+    return {
+      posCurve: new THREE.CatmullRomCurve3(posPts, false, 'catmullrom', 0.5),
+      lookCurve: new THREE.CatmullRomCurve3(lookPts, false, 'catmullrom', 0.5),
+    };
+  }, []);
 
-    const kfA = CAMERA_KEYFRAMES[idx];
-    const kfB = CAMERA_KEYFRAMES[idx + 1];
+  useEffect(() => {
+    if (!reducedMotion) return;
+    const kf = CAMERA_KEYFRAMES[activeChapter] ?? CAMERA_KEYFRAMES[0];
+    camera.position.set(...kf.position);
+    currentLook.current.set(...kf.lookAt);
+    camera.lookAt(currentLook.current);
+  }, [activeChapter, camera, reducedMotion]);
 
-    scratchA.current.set(...kfA.position);
-    scratchB.current.set(...kfB.position);
-    desiredPos.current.lerpVectors(scratchA.current, scratchB.current, alpha);
+  useFrame(() => {
+    if (reducedMotion) return;
+    const t = THREE.MathUtils.clamp(progressRef.current, 0, 1);
+    posCurve.getPointAt(t, desiredPos.current);
+    lookCurve.getPointAt(t, desiredLook.current);
 
-    scratchA.current.set(...kfA.target);
-    scratchB.current.set(...kfB.target);
-    desiredTarget.current.lerpVectors(scratchA.current, scratchB.current, alpha);
-
-    if (reducedMotion) {
-      camera.position.copy(desiredPos.current);
-      currentTarget.current.copy(desiredTarget.current);
-      camera.lookAt(currentTarget.current);
-      return;
-    }
-
-    const step = 1 - Math.pow(1 - LERP_FACTOR, Math.min(delta, 0.1) * 60);
-    camera.position.lerp(desiredPos.current, step);
-    currentTarget.current.lerp(desiredTarget.current, step);
-    camera.lookAt(currentTarget.current);
+    camera.position.lerp(desiredPos.current, 0.08);
+    currentLook.current.lerp(desiredLook.current, 0.08);
+    camera.lookAt(currentLook.current);
   });
 
   return null;

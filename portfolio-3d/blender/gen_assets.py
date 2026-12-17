@@ -1,3 +1,4 @@
+import math
 import os
 import sys
 
@@ -6,161 +7,162 @@ ROOT = os.path.dirname(HERE)
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
-from voxel_lib import box, build_grid, export_glb, render_png, reset_scene
+from avatar_rig import build_avatar
+from studio_lib import anim_loc, anim_rot, export_glb, make_box, make_cyl, make_pivot, make_sphere, render_png, reset_scene
 
-V = 0.08
 MODELS = os.path.join(ROOT, "public", "models")
 FALLBACK = os.path.join(ROOT, "public", "fallback")
 
 
+def _desk(px, loc, mats, w=1.25, d=0.62, h=0.76):
+    root = make_pivot(f"{px}_Desk", loc)
+    make_box(f"{px}_Top", (w, d, 0.04), (0, 0, h), mats["panel"], 0.015, parent=root)
+    for sx in (-w * 0.44, w * 0.44):
+        for sy in (-d * 0.38, d * 0.38):
+            make_cyl(f"{px}_Leg", 0.022, 0.018, h, (sx, sy, h * 0.5), mats["silver"], 12, parent=root)
+    return root
+
+
 def make_neural_core(mats):
-    g = {}
-    box(g, -6, -5, 0, 6, 5, 1, "panel")
-    box(g, -6, -5, 26, 6, 5, 27, "panel")
-    for sx in (-6, 6):
-        box(g, sx, -5, 2, sx, 5, 25, "panel")
-    box(g, -5, -3, 2, 5, 5, 25, "grid")
-    for rx, ry in ((-5, -4), (5, -4), (-5, 4), (5, 4)):
-        box(g, rx, ry, 2, rx, ry, 25, "steel")
-    for z0 in (3, 8, 13, 18, 22):
-        box(g, -4, -4, z0, 4, -3, z0 + 2, "slate")
-        box(g, -2, -5, z0 + 1, 3, -5, z0 + 1, "mid")
-        led = "LED_Amber" if z0 == 18 else ("LED_Blue" if z0 in (8, 22) else "LED_Green")
-        box(g, -4, -5, z0 + 1, -4, -5, z0 + 1, led)
-        box(g, 4, -5, z0 + 1, 4, -5, z0 + 1, "LED_Green")
-    for hx in range(-4, 5, 2):
-        box(g, hx, -3, 28, hx, 3, 29, "steel")
-    return build_grid("neural_core", g, V, mats)
+    roots = [build_avatar("Mukul", mats, (0.05, 0.28, 0), 0.0, "type")]
+    desk = _desk("Ch1", (0.05, -0.28, 0), mats)
+    make_box("Ch1_Kbd", (0.36, 0.13, 0.018), (0, 0.10, 0.79), mats["dark"], 0.005, parent=desk)
+    make_box("LED_Ch1_Kbd", (0.32, 0.02, 0.008), (0, 0.07, 0.80), mats["LED_Blue"], 0.002, parent=desk)
+    for sx, rz in ((-0.28, 0.22), (0.28, -0.22)):
+        mon = make_pivot(f"Ch1_Mon_{sx:.1f}", (sx, -0.14, 0.98), (0, 0, rz), parent=desk)
+        make_cyl("Ch1_Stand", 0.02, 0.02, 0.20, (0, 0.02, -0.12), mats["silver"], 12, parent=mon)
+        make_box("Ch1_Bez", (0.50, 0.025, 0.30), (0, 0, 0), mats["dark"], 0.008, parent=mon)
+        make_box("LED_Ch1_Scr", (0.46, 0.01, 0.26), (0, 0.014, 0), mats["LED_Blue"] if sx < 0 else mats["LED_Green"], 0.003, parent=mon)
+    rk = make_pivot("Ch1_Rack", (-0.88, -0.15, 0))
+    make_box("Ch1_RkBody", (0.52, 0.54, 1.56), (0, 0, 0.78), mats["panel"], 0.025, parent=rk)
+    make_box("Ch1_RkFrame", (0.54, 0.50, 1.52), (0, 0.02, 0.78), mats["silver"], 0.02, parent=rk)
+    for i in range(5):
+        z = 0.26 + i * 0.26
+        make_box(f"Ch1_Blade_{i}", (0.44, 0.48, 0.14), (0, -0.04, z), mats["slate"], 0.01, parent=rk)
+        mk = "LED_Amber" if i == 3 else ("LED_Blue" if i % 2 else "LED_Green")
+        make_box(f"LED_Ch1_Bl_{i}", (0.04, 0.02, 0.04), (-0.16, -0.285, z), mats[mk], 0.004, parent=rk)
+    fan = make_pivot("Ch1_Fan", (0, 0, 1.58), parent=rk)
+    make_cyl("Ch1_FanRing", 0.18, 0.18, 0.04, (0, 0, 0), mats["steel"], 24, parent=fan)
+    for a in (0, 1.05, 2.1):
+        make_box(f"Ch1_Fin_{a:.1f}", (0.30, 0.04, 0.015), (0, 0, 0), mats["slate"], 0.004, (0, 0, a), parent=fan)
+    anim_rot(fan, [(1, (0, 0, 0)), (61, (0, 0, math.pi)), (121, (0, 0, 2 * math.pi))])
+    return roots + [desk, rk]
 
 
 def make_camera_lens(mats):
-    g = {}
-    for dx, dy in ((-7, -6), (7, -6), (0, 8)):
-        for i in range(11):
-            t = i / 10.0
-            x = round(dx * (1.0 - t))
-            y = round(dy * (1.0 - t))
-            mat = "steel" if i < 2 else "slate"
-            box(g, x, y, i, x, y, i, mat)
-    box(g, 0, 0, 10, 0, 0, 14, "steel")
-    box(g, -2, -2, 14, 2, 2, 15, "grid")
-    box(g, -5, -2, 16, 5, 4, 22, "panel")
-    box(g, -4, -2, 22, 4, 3, 22, "slate")
-    box(g, 3, 0, 23, 4, 1, 23, "amber")
-    box(g, -4, -3, 21, -4, -3, 21, "LED_Green")
-    box(g, -2, -7, 17, 2, -3, 21, "steel")
-    box(g, -1, -8, 18, 1, -8, 20, "glass")
-    box(g, -2, -19, 14, 2, -15, 18, "mid")
-    box(g, -1, -18, 18, 1, -16, 19, "light")
-    x0, x1, y0, y1, z0, z1 = -5, 5, -22, -12, 11, 21
-    for x in (x0, x1):
-        for y in (y0, y1):
-            box(g, x, y, z0, x, y, z1, "cyan")
-        for z in (z0, z1):
-            box(g, x, y0, z, x, y1, z, "cyan")
-    for y in (y0, y1):
-        for z in (z0, z1):
-            box(g, x0, y, z, x1, y, z, "cyan")
-    for cx in (x0, x1):
-        for cy in (y0, y1):
-            for cz in (z0, z1):
-                box(g, cx, cy, cz, cx, cy, cz, "LED_Blue")
-    return build_grid("camera_lens", g, V, mats)
+    roots = [build_avatar("Mukul", mats, (0.62, 0.15, 0), 0.58, "inspect", tablet=True)]
+    rig = make_pivot("Ch2_Rig", (-0.10, 0.18, 0))
+    for a in (0.3, 2.4, 4.5):
+        make_cyl(f"Ch2_Trip_{a:.1f}", 0.018, 0.014, 1.02, (math.cos(a) * 0.22, math.sin(a) * 0.22, 0.48),
+                 mats["slate"], 12, (math.sin(a) * 0.35, -math.cos(a) * 0.35, 0), parent=rig)
+    cam_piv = make_pivot("Ch2_CamHead", (0, 0, 1.02), parent=rig)
+    make_box("Ch2_CamBody", (0.28, 0.22, 0.20), (0, 0, 0.08), mats["slate"], 0.02, parent=cam_piv)
+    make_box("Ch2_Prism", (0.14, 0.12, 0.07), (0, 0, 0.20), mats["silver"], 0.01, parent=cam_piv)
+    make_box("LED_Ch2_Tally", (0.04, 0.02, 0.02), (-0.09, -0.115, 0.14), mats["LED_Green"], 0.003, parent=cam_piv)
+    for y, r, d, mk in ((-0.16, 0.085, 0.10, "silver"), (-0.25, 0.078, 0.08, "steel"), (-0.31, 0.092, 0.05, "dark")):
+        make_cyl(f"Ch2_Lens_{y:.2f}", r, r, d, (0, y, 0.08), mats[mk], 24, (math.pi / 2, 0, 0), parent=cam_piv)
+    make_cyl("Ch2_Glass", 0.072, 0.072, 0.02, (0, -0.33, 0.08), mats["glass"], 24, (math.pi / 2, 0, 0), parent=cam_piv)
+    anim_rot(cam_piv, [(1, (0, 0, 0.42)), (61, (0, 0, 0.65)), (121, (0, 0, 0.42))])
+    tgt = make_pivot("Ch2_Target", (-0.52, -0.55, 1.05))
+    make_sphere("Ch2_Obj", 0.15, (0, 0, 0), mats["silver"], (1.1, 0.9, 1.0), sub=2, parent=tgt)
+    make_cyl("LED_Ch2_Ring", 0.26, 0.26, 0.02, (0, 0, 0), mats["LED_Blue"], 32, (0.3, 0.2, 0), parent=tgt)
+    anim_loc(tgt, [(1, (-0.52, -0.55, 1.02)), (61, (-0.52, -0.55, 1.12)), (121, (-0.52, -0.55, 1.02))])
+    anim_rot(tgt, [(1, (0, 0, 0)), (61, (0, 0, math.pi)), (121, (0, 0, 2 * math.pi))])
+    return roots + [rig, tgt]
 
 
 def make_diffusion_cloud(mats):
-    g = {}
-    for s in (-6, 6):
-        for z in range(0, 22):
-            y = -4 + round(z * 0.25)
-            box(g, s, y, z, s, y, z, "slate")
-    for z in range(0, 18):
-        box(g, 0, 8 - round(z * 0.25), z, 0, 8 - round(z * 0.25), z, "steel")
-    box(g, -7, -2, 6, 7, -1, 7, "steel")
-    box(g, -9, -1, 8, 9, 1, 24, "panel")
-    box(g, 8, -2, 23, 8, -2, 23, "LED_Green")
-    noise = ("slate", "mid", "light", "grid", "white")
-    for ix in range(-7, 8):
-        for iz in range(9, 23):
-            prog = (ix + 7) + (22 - iz)
-            if prog < 12:
-                mk = noise[((ix * 7 + iz * 13) & 255) % len(noise)]
-            elif prog < 15:
-                mk = "grid" if (ix + iz) % 2 == 0 else "cyan"
-            else:
-                peak = 11 + (4 - abs(ix - 1))
-                if (ix - 4) ** 2 + (iz - 19) ** 2 <= 2:
-                    mk = "LED_Amber"
-                elif iz <= peak:
-                    mk = "LED_Blue" if iz == peak else "cyan"
-                else:
-                    mk = "floor"
-            box(g, ix, -2, iz, ix, -2, iz, mk)
-    return build_grid("diffusion_cloud", g, V, mats)
+    roots = [build_avatar("Mukul", mats, (-0.18, 0.28, 0), -0.15, "sketch")]
+    desk = _desk("Ch3", (-0.05, -0.28, 0), mats, w=1.40, d=0.66)
+    make_box("Ch3_PadBase", (0.48, 0.34, 0.03), (-0.12, 0.04, 0.80), mats["silver"], 0.01, (-0.28, 0, 0), parent=desk)
+    make_box("LED_Ch3_Canvas", (0.42, 0.28, 0.01), (-0.12, 0.035, 0.818), mats["LED_Blue"], 0.004, (-0.28, 0, 0), parent=desk)
+    make_cyl("Ch3_Proj", 0.18, 0.22, 0.06, (0.42, -0.04, 0.81), mats["slate"], 24, parent=desk)
+    make_cyl("LED_Ch3_ProjRing", 0.15, 0.15, 0.02, (0.42, -0.04, 0.845), mats["LED_Green"], 24, parent=desk)
+    holo = make_pivot("Ch3_Holo", (0.37, -0.32, 1.14))
+    make_sphere("Ch3_Sculpt", 0.16, (0, 0, 0), mats["panel"], (1, 1, 1.15), sub=2, parent=holo)
+    for i in range(6):
+        a = i * math.pi / 3
+        mk = "LED_Amber" if i == 0 else ("LED_Blue" if i % 2 else "cyan")
+        make_box(f"Ch3_Px_{i}", (0.045, 0.045, 0.045), (math.cos(a) * 0.24, math.sin(a) * 0.24, (i - 2.5) * 0.03), mats[mk], 0.006, parent=holo)
+    anim_rot(holo, [(1, (0, 0, 0)), (61, (0, 0, math.pi)), (121, (0, 0, 2 * math.pi))])
+    anim_loc(holo, [(1, (0.37, -0.32, 1.12)), (61, (0.37, -0.32, 1.20)), (121, (0.37, -0.32, 1.12))])
+    return roots + [desk, holo]
 
 
 def make_robot_arm(mats):
-    g = {}
-    box(g, -6, -6, 0, 6, 6, 1, "panel")
-    for bx, by in ((-5, -5), (5, -5), (-5, 5), (5, 5)):
-        box(g, bx, by, 2, bx, by, 2, "steel")
-    box(g, -3, -3, 2, 3, 3, 4, "grid")
-    box(g, -2, -2, 5, 2, 2, 8, "amber")
-    box(g, -3, 0, 6, -3, 0, 6, "LED_Amber")
-    for i in range(9):
-        y = round(i * 0.45)
-        box(g, -2, y - 1, 9 + i, 2, y + 1, 9 + i, "slate")
-        box(g, 0, y + 2, 9 + i, 0, y + 2, 9 + i, "steel")
-    box(g, -2, 2, 18, 2, 6, 20, "amber")
-    for i in range(11):
-        y = 3 - i
-        box(g, -1, y, 18, 1, y, 20, "slate")
-        box(g, 0, y, 21, 0, y, 21, "steel")
-    box(g, -2, -9, 17, 2, -7, 20, "amber")
-    box(g, -2, -8, 21, -2, -8, 21, "LED_Green")
-    box(g, -3, -14, 18, -2, -10, 19, "steel")
-    box(g, 2, -14, 18, 3, -10, 19, "steel")
-    box(g, -1, -14, 17, 1, -12, 19, "LED_Blue")
-    return build_grid("robot_arm", g, V, mats)
+    roots = [build_avatar("Mukul", mats, (0.68, 0.18, 0), 0.72, "control")]
+    rb = make_pivot("Ch4_Robot", (-0.42, -0.10, 0))
+    make_cyl("Ch4_Base", 0.30, 0.26, 0.14, (0, 0, 0.07), mats["panel"], 24, parent=rb)
+    turret = make_pivot("Ch4_Turret", (0, 0, 0.14), parent=rb)
+    make_cyl("Ch4_TurCyl", 0.20, 0.18, 0.22, (0, 0, 0.11), mats["silver"], 20, parent=turret)
+    make_cyl("Ch4_ShServo", 0.11, 0.11, 0.24, (0, 0, 0.24), mats["amber"], 20, (0, math.pi / 2, 0), parent=turret)
+    arm1 = make_pivot("Ch4_Arm1", (0, 0, 0.24), parent=turret)
+    make_box("Ch4_Link1", (0.12, 0.14, 0.56), (0, 0, 0.28), mats["panel"], 0.025, parent=arm1)
+    make_cyl("Ch4_Piston", 0.025, 0.025, 0.44, (0.09, 0, 0.26), mats["steel"], 12, parent=arm1)
+    arm2 = make_pivot("Ch4_Arm2", (0, 0, 0.56), parent=arm1)
+    make_cyl("Ch4_ElServo", 0.09, 0.09, 0.22, (0, 0, 0), mats["amber"], 20, (0, math.pi / 2, 0), parent=arm2)
+    make_box("Ch4_Link2", (0.10, 0.50, 0.10), (0, -0.25, 0), mats["silver"], 0.02, parent=arm2)
+    wrist = make_pivot("Ch4_Wrist", (0, -0.50, 0), parent=arm2)
+    make_cyl("Ch4_WrServo", 0.065, 0.065, 0.14, (0, 0, 0), mats["amber"], 16, (math.pi / 2, 0, 0), parent=wrist)
+    make_box("LED_Ch4_Status", (0.04, 0.04, 0.04), (0, -0.04, 0.06), mats["LED_Green"], 0.008, parent=wrist)
+    make_box("Ch4_ClawL", (0.025, 0.12, 0.04), (-0.06, -0.10, 0), mats["steel"], 0.005, parent=wrist)
+    make_box("Ch4_ClawR", (0.025, 0.12, 0.04), (0.06, -0.10, 0), mats["steel"], 0.005, parent=wrist)
+    make_box("LED_Ch4_Payload", (0.09, 0.09, 0.09), (0, -0.12, 0), mats["LED_Blue"], 0.015, parent=wrist)
+    anim_rot(turret, [(1, (0, 0, -0.35)), (61, (0, 0, 0.35)), (121, (0, 0, -0.35))])
+    anim_rot(arm1, [(1, (0.28, 0, 0)), (61, (0.08, 0, 0)), (121, (0.28, 0, 0))])
+    anim_rot(arm2, [(1, (-0.15, 0, 0)), (61, (0.25, 0, 0)), (121, (-0.15, 0, 0))])
+    return roots + [rb]
 
 
 def make_project_orbit(mats):
-    g = {}
-    for x in (-11, 11):
-        for y in (-4, 4):
-            box(g, x, y, 0, x, y, 21, "steel")
-    for sz in (1, 11, 21):
-        box(g, -11, -4, sz, 11, 4, sz, "panel")
-    box(g, -11, 4, 2, 11, 4, 20, "grid")
-    cubes = [(-7, 2, False), (0, 2, False), (7, 2, False), (-5, 12, False), (5, 12, True)]
-    for cx, cz, lit in cubes:
-        base = "grid" if lit else "slate"
-        band = "LED_Blue" if lit else "mid"
-        box(g, cx - 2, -2, cz, cx + 2, 2, cz + 4, base)
-        box(g, cx - 2, -2, cz + 2, cx + 2, 2, cz + 2, band)
-        if lit:
-            box(g, cx - 1, -3, cz + 1, cx + 1, -3, cz + 3, "LED_Green")
-            box(g, cx, -5, 11, cx, -5, 11, "LED_Amber")
-    return build_grid("project_orbit", g, V, mats)
+    roots = [build_avatar("Mukul", mats, (-0.75, 0.18, 0), -0.58, "present")]
+    pod = make_pivot("Ch5_Console", (0.30, -0.15, 0))
+    make_cyl("Ch5_Base", 0.72, 0.68, 0.12, (0, 0, 0.06), mats["silver"], 36, parent=pod)
+    make_cyl("Ch5_Table", 0.64, 0.66, 0.68, (0, 0, 0.46), mats["panel"], 36, parent=pod)
+    make_cyl("LED_Ch5_Trim", 0.665, 0.665, 0.02, (0, 0, 0.78), mats["LED_Blue"], 36, parent=pod)
+    carousel = make_pivot("Ch5_Carousel", (0, 0, 0.82), parent=pod)
+    for i in range(5):
+        a = i * 2 * math.pi / 5
+        px, py = math.cos(a) * 0.42, math.sin(a) * 0.42
+        make_cyl(f"Ch5_Ped_{i}", 0.11, 0.11, 0.06, (px, py, 0.03), mats["silver"], 18, parent=carousel)
+        if i == 0:
+            make_box("Ch5_Drone", (0.10, 0.14, 0.04), (px, py, 0.12), mats["slate"], 0.01, parent=carousel)
+            for rx, ry in ((-0.08, -0.08), (0.08, -0.08), (-0.08, 0.08), (0.08, 0.08)):
+                make_cyl(f"Ch5_Rot_{rx}_{ry}", 0.045, 0.045, 0.008, (px + rx, py + ry, 0.15), mats["steel"], 12, parent=carousel)
+        elif i == 1:
+            make_box("Ch5_Fin", (0.14, 0.02, 0.12), (px, py, 0.13), mats["dark"], 0.004, parent=carousel)
+            make_box("LED_Ch5_Fin", (0.11, 0.01, 0.09), (px, py - 0.012, 0.13), mats["LED_Green"], 0.002, parent=carousel)
+        elif i == 2:
+            for h in (0.09, 0.14, 0.19):
+                make_cyl(f"Ch5_Rag_{h:.2f}", 0.07, 0.07, 0.035, (px, py, h), mats["steel"], 16, parent=carousel)
+        elif i == 3:
+            make_sphere("Ch5_Mind", 0.075, (px, py, 0.14), mats["cyan"], sub=2, parent=carousel)
+        else:
+            make_box("Ch5_Core", (0.13, 0.13, 0.13), (px, py, 0.15), mats["dark"], 0.015, parent=carousel)
+            make_box("LED_Ch5_Core", (0.14, 0.14, 0.04), (px, py, 0.15), mats["LED_Amber"], 0.006, parent=carousel)
+    make_box("Ch5_HeroNode", (0.18, 0.18, 0.18), (0, 0, 0.22), mats["panel"], 0.02, parent=carousel)
+    make_box("LED_Ch5_Hero", (0.19, 0.19, 0.05), (0, 0, 0.22), mats["LED_Green"], 0.008, parent=carousel)
+    anim_rot(carousel, [(1, (0, 0, 0)), (61, (0, 0, math.pi)), (121, (0, 0, 2 * math.pi))])
+    return roots + [pod]
 
 
 JOBS = [
-    ("neural_core", make_neural_core, "ch01.png", (3.0, -4.2, 2.2), (0.0, 0.0, 1.18)),
-    ("camera_lens", make_camera_lens, "ch02.png", (3.2, -4.4, 2.2), (0.0, -0.45, 1.0)),
-    ("diffusion_cloud", make_diffusion_cloud, "ch03.png", (2.5, -4.2, 2.0), (0.0, 0.0, 1.0)),
-    ("robot_arm", make_robot_arm, "ch04.png", (3.0, -3.9, 2.1), (0.0, -0.35, 0.98)),
-    ("project_orbit", make_project_orbit, "ch05.png", (2.9, -4.1, 2.0), (0.0, 0.0, 0.92)),
+    ("neural_core", make_neural_core, "ch01.png", (2.1, -2.9, 1.85), (0.0, 0.0, 0.98)),
+    ("camera_lens", make_camera_lens, "ch02.png", (2.2, -3.1, 1.75), (0.0, -0.15, 0.95)),
+    ("diffusion_cloud", make_diffusion_cloud, "ch03.png", (1.9, -3.0, 1.75), (0.05, -0.05, 0.95)),
+    ("robot_arm", make_robot_arm, "ch04.png", (2.2, -3.0, 1.75), (0.05, 0.0, 0.92)),
+    ("project_orbit", make_project_orbit, "ch05.png", (2.1, -3.1, 1.75), (-0.1, 0.0, 0.88)),
 ]
 
 
 def main():
     for name, fn, png, cam, tgt in JOBS:
         mats = reset_scene()
-        objs = fn(mats)
-        export_glb(objs, os.path.join(MODELS, f"{name}.glb"))
+        roots = fn(mats)
+        export_glb(roots, os.path.join(MODELS, f"{name}.glb"))
         render_png(cam, tgt, os.path.join(FALLBACK, png), mats)
         if name == "neural_core":
-            render_png((3.2, -4.4, 2.3), (0.0, 0.0, 1.18), os.path.join(FALLBACK, "hero.png"), mats)
+            render_png((2.3, -3.2, 1.95), (0.0, 0.0, 0.98), os.path.join(FALLBACK, "hero.png"), mats)
 
 
 if __name__ == "__main__":
