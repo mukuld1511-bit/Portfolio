@@ -13,6 +13,33 @@ export interface WorldZonesProps {
   onInspectZone: (zoneId: string) => void;
 }
 
+function StaticGlbProp({
+  url,
+  position = [0, 0, 0],
+  rotationY = 0,
+  scale = 1,
+}: {
+  url: string;
+  position?: [number, number, number];
+  rotationY?: number;
+  scale?: number;
+}) {
+  const gltf = useGLTF(url, DRACO_PATH);
+  const scene = useMemo(() => {
+    const cloned = gltf.scene.clone(true);
+    cloned.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (m.isMesh) {
+        m.castShadow = true;
+        m.receiveShadow = true;
+      }
+    });
+    return cloned;
+  }, [gltf.scene]);
+
+  return <primitive object={scene} position={position} rotation={[0, rotationY, 0]} scale={scale} />;
+}
+
 function AnimatedStationModel({ zone }: { zone: WorldZone }) {
   const gltf = useGLTF(zone.modelUrl!, DRACO_PATH);
   const groupRef = useRef<THREE.Group>(null);
@@ -51,34 +78,6 @@ function AnimatedStationModel({ zone }: { zone: WorldZone }) {
   );
 }
 
-function CentralHubMonument({ isActive }: { isActive: boolean }) {
-  const crystalRef = useRef<THREE.Mesh>(null);
-  useFrame((state, delta) => {
-    if (!crystalRef.current) return;
-    crystalRef.current.rotation.y += delta * 0.7;
-    crystalRef.current.position.y = 1.9 + Math.sin(state.clock.elapsedTime * 2) * 0.12;
-  });
-
-  return (
-    <group>
-      <mesh position={[0, 0.45, 0]} castShadow receiveShadow>
-        <cylinderGeometry args={[0.9, 1.15, 0.9, 8]} />
-        <meshStandardMaterial color="#182130" roughness={0.5} metalness={0.4} />
-      </mesh>
-      <mesh ref={crystalRef} position={[0, 1.9, 0]} castShadow>
-        <octahedronGeometry args={[0.52, 0]} />
-        <meshStandardMaterial
-          color="#2EE6FF"
-          emissive="#2EE6FF"
-          emissiveIntensity={isActive ? 1.4 : 0.75}
-          roughness={0.25}
-          metalness={0.2}
-        />
-      </mesh>
-    </group>
-  );
-}
-
 function StationNode({
   zone,
   isActive,
@@ -94,47 +93,55 @@ function StationNode({
 
   useFrame((state) => {
     if (!ringRef.current) return;
-    const base = isActive ? 1.08 + 0.06 * Math.sin(state.clock.elapsedTime * 5) : 1.0;
+    const base = isActive ? 1.07 + 0.05 * Math.sin(state.clock.elapsedTime * 5) : 1.0;
     ringRef.current.scale.set(base, base, 1);
   });
 
   const ringColor = isActive ? '#FFFFFF' : isDiscovered ? '#3FB950' : zone.accent;
+  const facingAngle = Math.atan2(-zone.position[0], -zone.position[2]);
 
   return (
     <group position={zone.position}>
-      {/* Grounded Base Platform */}
+      {/* Clickable Zone Trigger Ring */}
       <mesh
-        position={[0, 0.06, 0]}
-        receiveShadow
+        ref={ringRef}
+        position={[0, 0.16, 0]}
+        rotation={[-Math.PI / 2, 0, 0]}
         onClick={(e) => {
           e.stopPropagation();
           if (isActive) onInspect();
           else navigatePlayerTo(zone.standPoint[0], zone.standPoint[1]);
         }}
       >
-        <cylinderGeometry args={[zone.collideRadius + 0.55, zone.collideRadius + 0.75, 0.12, 24]} />
-        <meshStandardMaterial color="#131924" roughness={0.75} metalness={0.25} />
-      </mesh>
-
-      {/* Proximity Trigger Ring */}
-      <mesh ref={ringRef} position={[0, 0.03, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <ringGeometry args={[zone.triggerRadius - 0.12, zone.triggerRadius, 48]} />
-        <meshBasicMaterial color={ringColor} transparent opacity={isActive ? 0.9 : 0.38} side={THREE.DoubleSide} />
+        <meshBasicMaterial color={ringColor} transparent opacity={isActive ? 0.92 : 0.42} side={THREE.DoubleSide} />
       </mesh>
 
-      {/* Blender 3D Station or Central Hub Monument */}
-      {zone.modelUrl ? (
+      {/* Blender Station Model + Portal Arch (and Hall of Fame Wall at Zone 05) */}
+      {zone.modelUrl && (
         <ChapterErrorBoundary fallback={null}>
           <Suspense fallback={null}>
             <AnimatedStationModel zone={zone} />
+            <StaticGlbProp
+              url="/models/zone_arch.glb"
+              position={[Math.sin(facingAngle) * 2.2, 0.05, Math.cos(facingAngle) * 2.2]}
+              rotationY={facingAngle}
+              scale={0.95}
+            />
+            {zone.id === 'hall' && (
+              <StaticGlbProp
+                url="/models/fieldoffice/hall_wall.glb"
+                position={[-Math.sin(facingAngle) * 2.8, 0.1, -Math.cos(facingAngle) * 2.8]}
+                rotationY={facingAngle}
+                scale={0.9}
+              />
+            )}
           </Suspense>
         </ChapterErrorBoundary>
-      ) : (
-        <CentralHubMonument isActive={isActive} />
       )}
 
       {/* Floating In-World 3D Signpost */}
-      <Html position={[0, 3.3, 0]} center distanceFactor={14} zIndexRange={[10, 0]}>
+      <Html position={[0, 3.6, 0]} center distanceFactor={14} zIndexRange={[10, 0]}>
         <button
           type="button"
           className={`world-pin ${isActive ? 'active' : ''} ${isDiscovered ? 'discovered' : ''}`}

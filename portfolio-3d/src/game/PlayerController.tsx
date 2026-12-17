@@ -130,7 +130,7 @@ export function PlayerController({ disabled = false, onActiveZoneChange }: Playe
   }, []);
 
   useFrame((_, rawDelta) => {
-    const dt = Math.min(rawDelta, 0.05);
+    const dt = Math.min(rawDelta, 0.12);
     const keys = keysRef.current;
 
     let forward = 0;
@@ -162,7 +162,10 @@ export function PlayerController({ disabled = false, onActiveZoneChange }: Playe
       const dx = playerRuntime.target[0] - playerRuntime.x;
       const dz = playerRuntime.target[1] - playerRuntime.z;
       const dist = Math.hypot(dx, dz);
-      if (dist < 0.35) {
+      const step = SPRINT_SPEED * dt;
+      if (dist <= Math.max(0.4, step)) {
+        playerRuntime.x = playerRuntime.target[0];
+        playerRuntime.z = playerRuntime.target[1];
         playerRuntime.target = null;
       } else {
         vx = dx / dist;
