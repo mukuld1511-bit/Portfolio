@@ -1,3 +1,4 @@
+import math
 import os
 import sys
 
@@ -6,172 +7,154 @@ ROOT = os.path.dirname(HERE)
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
-from voxel_lib import box, build_grid, export_glb, frame, line, reset_scene
+from avatar_rig import build_avatar
+from studio_lib import anim_rot, export_glb, make_box, make_cyl, make_pivot, make_sphere, reset_scene
 
 OUT = os.path.join(ROOT, "public", "models", "fieldoffice")
 
 
 def make_building_shell(mats):
-    g, v = {}, 0.2
-    for x in range(-19, 20):
-        for y in range(-18, 19):
-            cor = abs(x) <= 3 or abs(y) <= 2
-            mk = ("slate" if (x == 0 or y == 0) and (x + y) % 2 == 0 else "floor") if cor else ("panel" if (x + y) % 2 == 0 else "grid")
-            box(g, x, y, 0, x, y, 0, mk)
-    for x in (-19, 19):
-        box(g, x, -18, 1, x, 18, 6, "slate")
-        box(g, x, -18, 7, x, 18, 7, "steel")
-    for sx in (-19, 19):
-        for sy in (-18, 0, 18):
-            box(g, sx, sy, 1, sx, sy, 7, "steel")
-    box(g, -19, 18, 1, 19, 18, 6, "slate")
-    box(g, -19, 18, 7, 19, 18, 7, "steel")
-    for x0, x1 in ((-19, -4), (4, 19)):
-        box(g, x0, -18, 1, x1, -18, 6, "slate")
-        box(g, x0, -18, 7, x1, -18, 7, "steel")
-    for x in (-4, 4):
-        box(g, x, -17, 1, x, -3, 6, "grid")
-        box(g, x, 3, 1, x, 17, 6, "grid")
-        box(g, x, -12, 1, x, -9, 5, None)
-        box(g, x, 9, 1, x, 12, 5, None)
-        box(g, x, -17, 7, x, -3, 7, "slate")
-        box(g, x, 3, 7, x, 17, 7, "slate")
-    for y in (-3, 3):
-        box(g, -18, y, 1, -4, y, 6, "grid")
-        box(g, 4, y, 1, 18, y, 6, "grid")
-        box(g, -13, y, 1, -10, y, 5, None)
-        box(g, 10, y, 1, 13, y, 5, None)
-    for y in range(-16, 17, 4):
-        box(g, 0, y, 0, 0, y, 0, "LED_Blue")
-    for sx, sy in ((-4, -10), (4, -10), (-4, 10), (4, 10)):
-        box(g, sx, sy, 5, sx, sy, 5, "LED_Green")
-    return build_grid("building_shell", g, v, mats, origin=(0.0, 0.0, -v))
+    root = make_pivot("FO_Shell")
+    make_box("FO_FloorBase", (7.8, 7.4, 0.14), (0, 0, -0.07), mats["floor"], 0.02, parent=root)
+    make_box("FO_CorrNS", (1.3, 7.3, 0.02), (0, 0, -0.005), mats["panel"], 0.005, parent=root)
+    make_box("FO_CorrEW", (7.7, 1.0, 0.02), (0, 0, -0.005), mats["panel"], 0.005, parent=root)
+    for y in (-2.8, -1.4, 1.4, 2.8):
+        make_box(f"LED_FO_Guide_{y:.1f}", (0.14, 0.50, 0.012), (0, y, 0.006), mats["LED_Blue"], 0.002, parent=root)
+    walls = [
+        ("W_West", (0.16, 7.4, 1.25), (-3.82, 0, 0.625)),
+        ("W_East", (0.16, 7.4, 1.25), (3.82, 0, 0.625)),
+        ("W_North", (7.8, 0.16, 1.25), (0, 3.62, 0.625)),
+        ("W_SouthL", (3.1, 0.16, 1.25), (-2.35, -3.62, 0.625)),
+        ("W_SouthR", (3.1, 0.16, 1.25), (2.35, -3.62, 0.625)),
+        ("W_InNL", (0.12, 1.6, 1.10), (-0.70, 2.7, 0.55)),
+        ("W_InSL", (0.12, 1.6, 1.10), (-0.70, -2.7, 0.55)),
+        ("W_InNR", (0.12, 1.6, 1.10), (0.70, 2.7, 0.55)),
+        ("W_InSR", (0.12, 1.6, 1.10), (0.70, -2.7, 0.55)),
+        ("W_DivL", (2.8, 0.12, 1.10), (-2.3, 0.55, 0.55)),
+        ("W_DivR", (2.8, 0.12, 1.10), (2.3, 0.55, 0.55)),
+        ("W_DivLB", (2.8, 0.12, 1.10), (-2.3, -0.55, 0.55)),
+        ("W_DivRB", (2.8, 0.12, 1.10), (2.3, -0.55, 0.55)),
+    ]
+    for nm, sz, loc in walls:
+        make_box(nm, sz, loc, mats["panel"], 0.02, parent=root)
+        make_box(f"{nm}_Cap", (sz[0] + 0.03, sz[1] + 0.03, 0.06), (loc[0], loc[1], sz[2] + 0.03), mats["silver"], 0.01, parent=root)
+    for sx, sy in ((-0.7, -1.7), (0.7, -1.7), (-0.7, 1.7), (0.7, 1.7)):
+        make_box(f"LED_FO_Door_{sx}_{sy}", (0.08, 0.22, 0.04), (sx, sy, 1.05), mats["LED_Green"], 0.006, parent=root)
+    return [root]
 
 
 def make_room_101(mats):
-    g = {}
-    box(g, -14, -14, 0, 14, 14, 0, "panel")
-    for i in range(-12, 13, 4):
-        box(g, i, -13, 0, i + 1, 13, 0, "grid")
-    box(g, -12, -1, 0, 0, -1, 0, "amber")
-    box(g, -11, 2, 1, -2, 10, 10, "slate")
-    box(g, -9, 2, 3, -4, 4, 8, "steel")
-    box(g, -11, 2, 10, -2, 10, 11, "amber")
-    box(g, -7, 6, 12, -6, 6, 12, "LED_Amber")
-    for hx, hy in ((3, -7), (-7, -8)):
-        box(g, hx, hy, 1, hx + 1, hy + 1, 2, "amber")
-        box(g, hx, hy, 3, hx, hy, 3, "LED_Amber")
-    box(g, 6, 3, 1, 8, 5, 1, "steel")
-    box(g, 7, 4, 2, 7, 4, 9, "steel")
-    box(g, 5, 3, 9, 9, 5, 11, "panel")
-    box(g, 6, 2, 10, 8, 2, 10, "LED_Blue")
-    box(g, 2, 11, 1, 12, 12, 11, "grid")
-    frame(g, 2, 11, 1, 12, 12, 11, "steel")
-    box(g, 4, 10, 6, 10, 10, 7, "LED_Green")
-    return build_grid("room_101_safety", g, 0.075, mats)
+    root = make_pivot("R101_Root")
+    make_box("R101_Pad", (2.3, 2.2, 0.03), (0, 0, 0.015), mats["silver"], 0.01, parent=root)
+    av = build_avatar("R101", mats, (0.35, -0.25, 0.03), -0.75, "vr", scale=0.68, vr=True)
+    av.parent = root
+    cnc = make_pivot("R101_CNC", (-0.45, 0.35, 0.03), parent=root)
+    make_box("R101_Base", (0.85, 0.72, 0.36), (0, 0, 0.18), mats["slate"], 0.025, parent=cnc)
+    make_box("R101_Arch", (0.82, 0.16, 0.65), (0, 0.22, 0.62), mats["amber"], 0.02, parent=cnc)
+    spindle = make_pivot("R101_Spindle", (0, -0.04, 0.65), parent=cnc)
+    make_cyl("R101_Head", 0.09, 0.06, 0.24, (0, 0, 0), mats["steel"], 16, parent=spindle)
+    make_cyl("LED_R101_Warn", 0.06, 0.06, 0.08, (0, 0.22, 0.98), mats["LED_Amber"], 16, parent=cnc)
+    anim_rot(spindle, [(1, (0, 0, 0)), (61, (0, 0, math.pi)), (121, (0, 0, 2 * math.pi))])
+    for cx, cy in ((0.65, -0.55), (-0.75, -0.55)):
+        make_cyl(f"R101_Cone_{cx}", 0.09, 0.02, 0.22, (cx, cy, 0.14), mats["amber"], 14, parent=root)
+    make_box("R101_Board", (0.75, 0.06, 0.58), (0.45, 0.75, 0.52), mats["panel"], 0.015, parent=root)
+    make_box("LED_R101_Prog", (0.55, 0.02, 0.10), (0.45, 0.71, 0.56), mats["LED_Green"], 0.004, parent=root)
+    return [root]
 
 
 def make_room_102(mats):
-    g = {}
-    box(g, -14, -14, 0, 14, 14, 0, "panel")
-    for i in range(-12, 13, 4):
-        box(g, i, -13, 0, i, 13, 0, "cyan")
-        box(g, -13, i, 0, 13, i, 0, "cyan")
-    line(g, (-9, -9, 1), (-7, -7, 5), "steel")
-    line(g, (-5, -9, 1), (-7, -7, 5), "steel")
-    box(g, -10, -8, 5, -4, -6, 12, "panel")
-    box(g, -9, -5, 6, -5, -5, 11, "LED_Blue")
-    box(g, 2, 2, 1, 7, 7, 5, "mid")
-    box(g, 3, 3, 6, 6, 6, 6, "amber")
-    frame(g, 0, 0, 1, 9, 9, 9, "cyan")
-    for cx in (0, 9):
-        for cy in (0, 9):
-            box(g, cx, cy, 9, cx, cy, 9, "LED_Blue")
-    box(g, -7, -7, 13, -7, -7, 13, "LED_Green")
-    return build_grid("room_102_spatial", g, 0.075, mats)
+    root = make_pivot("R102_Root")
+    make_box("R102_Pad", (2.3, 2.2, 0.03), (0, 0, 0.015), mats["silver"], 0.01, parent=root)
+    av = build_avatar("R102", mats, (-0.42, -0.25, 0.03), 0.65, "inspect", scale=0.68, tablet=True)
+    av.parent = root
+    rov = make_pivot("R102_Rover", (0.38, 0.25, 0.03), parent=root)
+    make_box("R102_RovBody", (0.48, 0.58, 0.22), (0, 0, 0.20), mats["panel"], 0.025, parent=rov)
+    make_box("R102_RovTop", (0.32, 0.36, 0.08), (0, 0, 0.34), mats["amber"], 0.015, parent=rov)
+    for wx in (-0.28, 0.28):
+        for wy in (-0.20, 0.20):
+            make_cyl(f"R102_Wh_{wx}_{wy}", 0.10, 0.10, 0.07, (wx, wy, 0.10), mats["dark"], 16, (0, math.pi / 2, 0), parent=rov)
+    ring = make_pivot("R102_ScanRing", (0, 0, 0.36), parent=rov)
+    make_cyl("LED_R102_Bbox", 0.44, 0.44, 0.025, (0, 0, 0), mats["LED_Blue"], 32, parent=ring)
+    make_sphere("LED_R102_Lock", 0.045, (0, 0, 0.12), mats["LED_Green"], parent=ring)
+    anim_rot(ring, [(1, (0.15, 0, 0)), (61, (-0.15, 0, math.pi)), (121, (0.15, 0, 2 * math.pi))])
+    return [root]
 
 
 def make_room_103(mats):
-    g = {}
-    box(g, -14, -14, 0, 14, 14, 0, "panel")
-    for sx in (-11, 11):
-        for sy in (-9, 4):
-            box(g, sx, sy, 1, sx, sy, 2, "steel")
-    box(g, -11, -9, 2, 11, 4, 3, "slate")
-    zones = [(-9, -7, 7, "LED_Green"), (-2, -7, 6, "LED_Blue"), (5, -7, 8, "LED_Green"),
-             (-9, -1, 7, "LED_Amber"), (-2, -1, 8, "LED_Green"), (5, -1, 6, "LED_Blue")]
-    for zx, zy, zh, led in zones:
-        box(g, zx, zy, 4, zx + 4, zy + 3, zh, "grid")
-        box(g, zx + 1, zy + 1, zh + 1, zx + 2, zy + 2, zh + 1, led)
-    for mx in (-10, -3, 4):
-        box(g, mx, 9, 1, mx + 5, 10, 11, "panel")
-        frame(g, mx, 9, 1, mx + 5, 10, 11, "steel")
-        box(g, mx + 1, 8, 4, mx + 4, 8, 9, "LED_Blue" if mx != -3 else "LED_Green")
-    return build_grid("room_103_twin", g, 0.075, mats)
+    root = make_pivot("R103_Root")
+    make_box("R103_Pad", (2.3, 2.2, 0.03), (0, 0, 0.015), mats["silver"], 0.01, parent=root)
+    av = build_avatar("R103", mats, (0.0, -0.58, 0.03), 0.0, "type", scale=0.68)
+    av.parent = root
+    tbl = make_pivot("R103_Table", (0, 0.05, 0.03), parent=root)
+    make_box("R103_Top", (1.35, 0.72, 0.05), (0, 0, 0.54), mats["panel"], 0.015, parent=tbl)
+    for sx in (-0.58, 0.58):
+        for sy in (-0.28, 0.28):
+            make_cyl(f"R103_Leg_{sx}_{sy}", 0.025, 0.02, 0.54, (sx, sy, 0.27), mats["steel"], 12, parent=tbl)
+    zones = [(-0.42, -0.14, 0.16, "LED_Green"), (0, -0.14, 0.22, "LED_Blue"), (0.42, -0.14, 0.14, "LED_Green"),
+             (-0.42, 0.16, 0.18, "LED_Amber"), (0, 0.16, 0.24, "LED_Green"), (0.42, 0.16, 0.16, "LED_Blue")]
+    for i, (zx, zy, zh, led) in enumerate(zones):
+        make_box(f"R103_Z_{i}", (0.28, 0.22, zh), (zx, zy, 0.57 + zh * 0.5), mats["silver"], 0.012, parent=tbl)
+        make_box(f"LED_R103_Z_{i}", (0.07, 0.07, 0.04), (zx, zy, 0.58 + zh), mats[led], 0.006, parent=tbl)
+    radar = make_pivot("R103_Radar", (0, 0.72, 0.65), parent=root)
+    for i, mx in enumerate((-0.52, 0.0, 0.52)):
+        make_box(f"R103_Mon_{i}", (0.46, 0.03, 0.34), (mx, 0.72, 0.62), mats["dark"], 0.008, parent=root)
+        make_box(f"LED_R103_Scr_{i}", (0.42, 0.01, 0.30), (mx, 0.70, 0.62), mats["LED_Blue" if i != 1 else "LED_Green"], 0.003, parent=root)
+    make_cyl("R103_Dish", 0.10, 0.04, 0.06, (0, 0, 0.30), mats["steel"], 16, (0.6, 0, 0), parent=radar)
+    anim_rot(radar, [(1, (0, 0, 0)), (61, (0, 0, math.pi)), (121, (0, 0, 2 * math.pi))])
+    return [root]
 
 
 def make_room_104(mats):
-    g = {}
-    box(g, -14, -14, 0, 14, 14, 0, "panel")
-    box(g, -11, 6, 1, 11, 9, 14, "panel")
-    frame(g, -12, 6, 1, 12, 9, 14, "steel")
-    for idx, sx in enumerate((-8, -3, 2, 7)):
-        box(g, sx, 5, 11, sx + 2, 5, 12, "LED_Green" if idx < 3 else "LED_Blue")
-    box(g, -9, 5, 6, 1, 5, 9, "white")
-    box(g, 3, 5, 6, 9, 5, 9, "LED_Amber")
-    box(g, -9, 5, 3, 4, 5, 4, "LED_Green")
-    box(g, 5, 5, 3, 9, 5, 4, "grid")
-    box(g, -6, -8, 1, 6, -4, 4, "slate")
-    box(g, -4, -7, 5, 4, -5, 5, "panel")
-    box(g, -3, -6, 6, 3, -6, 6, "LED_Blue")
-    box(g, -2, -12, 1, 2, -10, 3, "grid")
-    return build_grid("room_104_training", g, 0.075, mats)
+    root = make_pivot("R104_Root")
+    make_box("R104_Pad", (2.3, 2.2, 0.03), (0, 0, 0.015), mats["silver"], 0.01, parent=root)
+    av = build_avatar("R104", mats, (-0.48, -0.30, 0.03), 0.55, "present", scale=0.68)
+    av.parent = root
+    kiosk = make_pivot("R104_Kiosk", (0.28, 0.52, 0.03), parent=root)
+    make_box("R104_Wall", (1.25, 0.10, 0.92), (0, 0, 0.46), mats["panel"], 0.02, parent=kiosk)
+    for i in range(4):
+        mk = "LED_Green" if i < 3 else "LED_Blue"
+        make_box(f"LED_R104_Step_{i}", (0.16, 0.03, 0.10), (-0.42 + i * 0.28, -0.06, 0.72), mats[mk], 0.006, parent=kiosk)
+    make_box("R104_Quiz", (0.58, 0.03, 0.24), (-0.22, -0.06, 0.46), mats["floor"], 0.008, parent=kiosk)
+    make_box("LED_R104_Ans", (0.32, 0.03, 0.24), (0.32, -0.06, 0.46), mats["LED_Amber"], 0.008, parent=kiosk)
+    make_box("LED_R104_Bar", (0.76, 0.03, 0.08), (-0.12, -0.06, 0.20), mats["LED_Green"], 0.004, parent=kiosk)
+    orb = make_pivot("R104_Orb", (0.35, -0.20, 0.72), parent=root)
+    make_sphere("LED_R104_Orb", 0.09, (0, 0, 0), mats["LED_Blue"], sub=2, parent=orb)
+    anim_rot(orb, [(1, (0, 0, 0)), (61, (0, 0, math.pi)), (121, (0, 0, 2 * math.pi))])
+    return [root]
 
 
 def make_hall_wall(mats):
-    g = {}
-    box(g, -21, -1, 0, 21, 2, 21, "panel")
-    box(g, -21, -3, 0, 21, 2, 1, "steel")
-    box(g, -21, -3, 20, 21, 2, 21, "steel")
-    box(g, -19, -2, 19, 19, -2, 19, "LED_Blue")
-    for px in (-19, -7, 7, 19):
-        box(g, px, -2, 2, px, 2, 19, "grid")
-    for sx in (-13, 0, 13):
-        for sz in (9, 15):
-            box(g, sx - 4, -2, sz - 2, sx + 4, -2, sz + 2, "slate")
-            box(g, sx - 3, -3, sz - 1, sx + 3, -3, sz + 1, "light")
-            box(g, sx + 3, -3, sz + 1, sx + 3, -3, sz + 1, "LED_Blue")
-    box(g, -15, -5, 4, 15, -2, 4, "steel")
-    box(g, -11, -4, 5, -7, -3, 6, "grid")
-    box(g, -10, -4, 7, -8, -3, 10, "gold")
-    box(g, -9, -4, 11, -9, -3, 11, "LED_Amber")
-    box(g, 6, -4, 5, 11, -3, 7, "white")
-    box(g, 8, -5, 5, 9, -2, 7, "amber")
-    box(g, 8, -5, 6, 9, -5, 6, "LED_Green")
-    return build_grid("hall_wall", g, 0.1, mats)
+    root = make_pivot("HW_Root")
+    make_box("HW_Wall", (4.2, 0.30, 2.0), (0, 0, 1.0), mats["panel"], 0.025, parent=root)
+    make_box("HW_Trim", (4.26, 0.38, 0.10), (0, 0, 2.02), mats["silver"], 0.015, parent=root)
+    make_box("LED_HW_Wash", (3.8, 0.04, 0.03), (0, -0.18, 1.95), mats["LED_Blue"], 0.004, parent=root)
+    for sx in (-1.25, 0.0, 1.25):
+        for sz in (0.92, 1.50):
+            make_box(f"HW_Pl_{sx}_{sz}", (0.82, 0.06, 0.44), (sx, -0.16, sz), mats["silver"], 0.012, parent=root)
+            make_box(f"LED_HW_Pip_{sx}_{sz}", (0.06, 0.02, 0.06), (sx + 0.32, -0.195, sz + 0.14), mats["LED_Blue"], 0.003, parent=root)
+    make_box("HW_Shelf", (3.2, 0.36, 0.08), (0, -0.30, 0.44), mats["silver"], 0.015, parent=root)
+    make_cyl("HW_Cup", 0.12, 0.18, 0.34, (-0.85, -0.32, 0.65), mats["gold"], 20, parent=root)
+    make_sphere("LED_HW_Gem", 0.045, (-0.85, -0.32, 0.86), mats["LED_Amber"], parent=root)
+    make_cyl("HW_Scroll", 0.07, 0.07, 0.44, (0.85, -0.32, 0.56), mats["panel"], 18, (0, math.pi / 2, 0), parent=root)
+    make_cyl("LED_HW_Seal", 0.08, 0.08, 0.05, (0.85, -0.32, 0.56), mats["LED_Green"], 16, (0, math.pi / 2, 0), parent=root)
+    return [root]
 
 
 def make_plaque(mats):
-    g = {}
-    box(g, -9, -1, 0, 9, 1, 11, "panel")
-    frame(g, -9, -1, 0, 9, 1, 11, "steel")
-    box(g, -6, -2, 7, 6, -2, 8, "white")
-    box(g, -6, -2, 3, 3, -2, 5, "light")
-    box(g, 7, -2, 9, 7, -2, 9, "LED_Blue")
-    return build_grid("plaque", g, 0.05, mats)
+    root = make_pivot("Pl_Root")
+    make_box("Pl_Body", (0.84, 0.08, 0.54), (0, 0, 0.27), mats["silver"], 0.015, parent=root)
+    make_box("Pl_Face", (0.74, 0.04, 0.44), (0, -0.03, 0.27), mats["panel"], 0.008, parent=root)
+    make_box("LED_Pl_Pip", (0.05, 0.02, 0.05), (0.30, -0.05, 0.42), mats["LED_Blue"], 0.003, parent=root)
+    return [root]
 
 
 def make_trophy(mats):
-    g = {}
-    box(g, -4, -4, 0, 4, 4, 1, "panel")
-    box(g, -3, -3, 2, 3, 3, 3, "grid")
-    box(g, -1, -1, 4, 1, 1, 6, "gold")
-    box(g, -3, -3, 7, 3, 3, 12, "gold")
-    box(g, -2, -2, 9, 2, 2, 12, None)
-    for sx in (-4, 4):
-        box(g, sx, 0, 8, sx, 0, 11, "gold")
-    box(g, 0, 0, 13, 0, 0, 13, "LED_Amber")
-    return build_grid("trophy", g, 0.055, mats)
+    root = make_pivot("Tr_Root")
+    make_box("Tr_Base", (0.36, 0.36, 0.10), (0, 0, 0.05), mats["slate"], 0.015, parent=root)
+    make_cyl("Tr_Stem", 0.06, 0.05, 0.18, (0, 0, 0.19), mats["gold"], 18, parent=root)
+    make_cyl("Tr_Cup", 0.09, 0.18, 0.26, (0, 0, 0.40), mats["gold"], 22, parent=root)
+    make_sphere("LED_Tr_Gem", 0.045, (0, 0, 0.56), mats["LED_Amber"], parent=root)
+    return [root]
 
 
 JOBS = [

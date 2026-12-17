@@ -19,9 +19,9 @@ def _leg(px, side, sx, mats, parent):
 
 
 def _arm(px, side, sx, mats, parent, vr=False, tablet=False, pendant=False):
-    sh = make_pivot(f"{px}_Sh_{side}", (sx, 0.0, 0.44), parent=parent)
-    make_sphere(f"{px}_ShCap_{side}", 0.058, (0, 0, 0), mats["jacket"], parent=sh)
-    make_cyl(f"{px}_UpArm_{side}", 0.052, 0.044, 0.25, (0, 0, -0.125), mats["jacket"], 12, parent=sh)
+    sh = make_pivot(f"{px}_Sh_{side}", (sx, 0.0, 0.42), parent=parent)
+    make_sphere(f"{px}_ShCap_{side}", 0.050, (0, 0, 0), mats["jacket"], parent=sh)
+    make_cyl(f"{px}_UpArm_{side}", 0.049, 0.042, 0.25, (0, 0, -0.125), mats["jacket"], 12, parent=sh)
     el = make_pivot(f"{px}_El_{side}", (0, 0, -0.25), parent=sh)
     make_sphere(f"{px}_ElCap_{side}", 0.042, (0, 0, 0), mats["skin"], parent=el)
     make_cyl(f"{px}_Fore_{side}", 0.040, 0.032, 0.23, (0, 0, -0.115), mats["skin"], 12, parent=el)
@@ -60,18 +60,18 @@ def build_avatar(px, mats, loc=(0, 0, 0), rot_z=0.0, pose="type", scale=1.0, vr=
     make_cyl(f"{px}_Neck", 0.046, 0.052, 0.09, (0, 0, 0.03), mats["skin"], 14, parent=head)
     make_sphere(f"{px}_Skull", 0.115, (0, -0.01, 0.16), mats["skin"], (0.92, 1.0, 1.08), sub=3, parent=head)
     make_box(f"{px}_Nose", (0.024, 0.035, 0.042), (0, -0.12, 0.15), mats["skin"], 0.008, parent=head)
-    make_sphere(f"{px}_HairTop", 0.122, (0, 0.01, 0.20), mats["hair"], (0.96, 1.05, 0.90), sub=2, parent=head)
-    make_box(f"{px}_HairFront", (0.17, 0.09, 0.055), (0, -0.065, 0.245), mats["hair"], 0.02, rot=(-0.2, 0, 0), parent=head)
+    make_sphere(f"{px}_HairTop", 0.120, (0, 0.015, 0.205), mats["hair"], (0.96, 1.04, 0.90), sub=3, parent=head)
+    make_sphere(f"{px}_HairFront", 0.095, (0, -0.042, 0.228), mats["hair"], (0.95, 0.65, 0.42), sub=2, parent=head)
     if vr:
         make_box(f"{px}_VR", (0.20, 0.09, 0.085), (0, -0.11, 0.17), mats["panel"], 0.02, parent=head)
         make_box(f"LED_{px}_VRVisor", (0.17, 0.02, 0.028), (0, -0.155, 0.17), mats["LED_Blue"], 0.005, parent=head)
     else:
-        for gx in (-0.048, 0.048):
-            make_box(f"{px}_Lens_{gx:.2f}", (0.065, 0.016, 0.042), (gx, -0.122, 0.168), mats["glass"], 0.004, parent=head)
-        make_box(f"{px}_Bridge", (0.19, 0.014, 0.012), (0, -0.122, 0.184), mats["dark"], 0.003, parent=head)
+        for gx in (-0.046, 0.046):
+            make_box(f"{px}_Lens_{gx:.2f}", (0.062, 0.016, 0.038), (gx, -0.122, 0.168), mats["glass"], 0.004, parent=head)
+        make_box(f"{px}_Bridge", (0.18, 0.014, 0.010), (0, -0.122, 0.182), mats["dark"], 0.003, parent=head)
 
-    sh_l, el_l = _arm(px, "L", -0.195, mats, torso, vr=vr, tablet=tablet, pendant=(pose == "control"))
-    sh_r, el_r = _arm(px, "R", 0.195, mats, torso, vr=vr)
+    sh_l, el_l = _arm(px, "L", -0.175, mats, torso, vr=vr, tablet=tablet, pendant=(pose == "control"))
+    sh_r, el_r = _arm(px, "R", 0.175, mats, torso, vr=vr)
 
     anim_loc(pelvis, [(1, (0, 0, 0.80)), (61, (0, 0, 0.818)), (121, (0, 0, 0.80))])
     if pose == "type":

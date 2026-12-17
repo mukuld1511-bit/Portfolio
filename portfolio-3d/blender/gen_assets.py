@@ -44,13 +44,13 @@ def make_neural_core(mats):
     fan = make_pivot("Ch1_Fan", (0, 0, 1.58), parent=rk)
     make_cyl("Ch1_FanRing", 0.18, 0.18, 0.04, (0, 0, 0), mats["steel"], 24, parent=fan)
     for a in (0, 1.05, 2.1):
-        make_box(f"Ch1_Fin_{a:.1f}", (0.30, 0.04, 0.015), (0, 0, 0), mats["slate"], 0.004, (0, 0, a), parent=fan)
+        make_box(f"Ch1_Fin_{a:.1f}", (0.30, 0.04, 0.015), (0, 0, 0), mats["slate"], 0.004, rot=(0, 0, a), parent=fan)
     anim_rot(fan, [(1, (0, 0, 0)), (61, (0, 0, math.pi)), (121, (0, 0, 2 * math.pi))])
     return roots + [desk, rk]
 
 
 def make_camera_lens(mats):
-    roots = [build_avatar("Mukul", mats, (0.62, 0.15, 0), 0.58, "inspect", tablet=True)]
+    roots = [build_avatar("Mukul", mats, (0.62, 0.15, 0), -0.45, "inspect", tablet=True)]
     rig = make_pivot("Ch2_Rig", (-0.10, 0.18, 0))
     for a in (0.3, 2.4, 4.5):
         make_cyl(f"Ch2_Trip_{a:.1f}", 0.018, 0.014, 1.02, (math.cos(a) * 0.22, math.sin(a) * 0.22, 0.48),
@@ -74,8 +74,8 @@ def make_camera_lens(mats):
 def make_diffusion_cloud(mats):
     roots = [build_avatar("Mukul", mats, (-0.18, 0.28, 0), -0.15, "sketch")]
     desk = _desk("Ch3", (-0.05, -0.28, 0), mats, w=1.40, d=0.66)
-    make_box("Ch3_PadBase", (0.48, 0.34, 0.03), (-0.12, 0.04, 0.80), mats["silver"], 0.01, (-0.28, 0, 0), parent=desk)
-    make_box("LED_Ch3_Canvas", (0.42, 0.28, 0.01), (-0.12, 0.035, 0.818), mats["LED_Blue"], 0.004, (-0.28, 0, 0), parent=desk)
+    make_box("Ch3_PadBase", (0.48, 0.34, 0.03), (-0.12, 0.04, 0.80), mats["silver"], 0.01, rot=(-0.28, 0, 0), parent=desk)
+    make_box("LED_Ch3_Canvas", (0.42, 0.28, 0.01), (-0.12, 0.035, 0.818), mats["LED_Blue"], 0.004, rot=(-0.28, 0, 0), parent=desk)
     make_cyl("Ch3_Proj", 0.18, 0.22, 0.06, (0.42, -0.04, 0.81), mats["slate"], 24, parent=desk)
     make_cyl("LED_Ch3_ProjRing", 0.15, 0.15, 0.02, (0.42, -0.04, 0.845), mats["LED_Green"], 24, parent=desk)
     holo = make_pivot("Ch3_Holo", (0.37, -0.32, 1.14))
@@ -90,7 +90,7 @@ def make_diffusion_cloud(mats):
 
 
 def make_robot_arm(mats):
-    roots = [build_avatar("Mukul", mats, (0.68, 0.18, 0), 0.72, "control")]
+    roots = [build_avatar("Mukul", mats, (0.68, 0.18, 0), -0.55, "control")]
     rb = make_pivot("Ch4_Robot", (-0.42, -0.10, 0))
     make_cyl("Ch4_Base", 0.30, 0.26, 0.14, (0, 0, 0.07), mats["panel"], 24, parent=rb)
     turret = make_pivot("Ch4_Turret", (0, 0, 0.14), parent=rb)
@@ -115,7 +115,7 @@ def make_robot_arm(mats):
 
 
 def make_project_orbit(mats):
-    roots = [build_avatar("Mukul", mats, (-0.75, 0.18, 0), -0.58, "present")]
+    roots = [build_avatar("Mukul", mats, (-0.75, 0.18, 0), 0.85, "present")]
     pod = make_pivot("Ch5_Console", (0.30, -0.15, 0))
     make_cyl("Ch5_Base", 0.72, 0.68, 0.12, (0, 0, 0.06), mats["silver"], 36, parent=pod)
     make_cyl("Ch5_Table", 0.64, 0.66, 0.68, (0, 0, 0.46), mats["panel"], 36, parent=pod)
@@ -147,11 +147,11 @@ def make_project_orbit(mats):
 
 
 JOBS = [
-    ("neural_core", make_neural_core, "ch01.png", (2.1, -2.9, 1.85), (0.0, 0.0, 0.98)),
-    ("camera_lens", make_camera_lens, "ch02.png", (2.2, -3.1, 1.75), (0.0, -0.15, 0.95)),
-    ("diffusion_cloud", make_diffusion_cloud, "ch03.png", (1.9, -3.0, 1.75), (0.05, -0.05, 0.95)),
-    ("robot_arm", make_robot_arm, "ch04.png", (2.2, -3.0, 1.75), (0.05, 0.0, 0.92)),
-    ("project_orbit", make_project_orbit, "ch05.png", (2.1, -3.1, 1.75), (-0.1, 0.0, 0.88)),
+    ("neural_core", make_neural_core, "ch01.png", (2.2, -3.1, 1.90), (0.0, 0.0, 0.96)),
+    ("camera_lens", make_camera_lens, "ch02.png", (2.5, -3.5, 1.85), (0.05, -0.1, 0.90)),
+    ("diffusion_cloud", make_diffusion_cloud, "ch03.png", (2.0, -3.2, 1.80), (0.05, -0.05, 0.92)),
+    ("robot_arm", make_robot_arm, "ch04.png", (2.5, -3.5, 1.85), (0.10, 0.0, 0.88)),
+    ("project_orbit", make_project_orbit, "ch05.png", (2.3, -3.4, 1.85), (-0.1, 0.0, 0.88)),
 ]
 
 

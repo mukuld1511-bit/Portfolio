@@ -55,7 +55,8 @@ async function inspectGlb(io, filePath) {
     }
   }
   const ledNodes = doc.getRoot().listNodes().filter((n) => n.getName().startsWith('LED_')).length;
-  return { bytes, tris, verts, hasDraco, ledMats, ledNodes };
+  const anims = doc.getRoot().listAnimations().length;
+  return { bytes, tris, verts, hasDraco, ledMats, ledNodes, anims };
 }
 
 async function main() {
@@ -64,13 +65,13 @@ async function main() {
     .registerDependencies({ 'draco3d.decoder': await draco3d.createDecoderModule() });
 
   let failed = false;
-  console.log('=== CHAPTER GLBS (limit: <50k tris, <3MB) ===');
+  console.log('=== CHAPTER GLBS (limit: <50k tris, <3MB, animated) ===');
   for (const f of CHAPTER_GLBS) {
     const p = path.join(ROOT, 'public', 'models', f);
     const r = await inspectGlb(io, p);
-    const ok = r.hasDraco && r.tris < 50000 && r.bytes < 3 * 1024 * 1024 && r.ledMats.length > 0;
+    const ok = r.hasDraco && r.tris < 50000 && r.bytes < 3 * 1024 * 1024 && r.ledMats.length > 0 && r.anims >= 1;
     if (!ok) failed = true;
-    console.log(`${ok ? 'OK' : 'FAIL'} ${f} | ${r.bytes} B | ${r.tris} tris | draco=${r.hasDraco} | LEDs=${r.ledMats.join(',')}`);
+    console.log(`${ok ? 'OK' : 'FAIL'} ${f} | ${r.bytes} B | ${r.tris} tris | anims=${r.anims} | draco=${r.hasDraco} | LEDs=${r.ledMats.join(',')}`);
   }
 
   console.log('\n=== FIELD OFFICE GLBS (limit: <5MB each, <15MB total, shell <80k tris) ===');
@@ -80,10 +81,10 @@ async function main() {
     const r = await inspectGlb(io, p);
     fieldTotal += r.bytes;
     const triLimit = f === 'building_shell.glb' ? 80000 : 50000;
-    const roomOk = !f.startsWith('room_') || (r.ledNodes >= 1 && r.ledMats.length >= 2);
+    const roomOk = !f.startsWith('room_') || (r.ledNodes >= 1 && r.ledMats.length >= 2 && r.anims >= 1);
     const ok = r.hasDraco && r.tris < triLimit && r.bytes < 5 * 1024 * 1024 && roomOk;
     if (!ok) failed = true;
-    console.log(`${ok ? 'OK' : 'FAIL'} ${f} | ${r.bytes} B | ${r.tris} tris | draco=${r.hasDraco} | LEDs=${r.ledMats.join(',') || 'none'}`);
+    console.log(`${ok ? 'OK' : 'FAIL'} ${f} | ${r.bytes} B | ${r.tris} tris | anims=${r.anims} | draco=${r.hasDraco} | LEDs=${r.ledMats.join(',') || 'none'}`);
   }
   const totalOk = fieldTotal < 15 * 1024 * 1024;
   if (!totalOk) failed = true;

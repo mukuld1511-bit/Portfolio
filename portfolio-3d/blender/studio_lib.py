@@ -132,7 +132,7 @@ def export_glb(roots, path):
     bpy.ops.export_scene.gltf(
         filepath=path, export_format="GLB", use_selection=True, export_apply=False,
         export_yup=True, export_normals=True, export_materials="EXPORT",
-        export_animations=True, export_animation_mode="SCENE", export_frame_range=True,
+        export_animations=True, export_animation_mode="ACTIONS", export_merge_animation="ACTION", export_frame_range=True,
         export_nla_strips_merged_animation_name="IdleLoop",
         export_draco_mesh_compression_enable=True, export_draco_mesh_compression_level=6,
     )
@@ -164,9 +164,9 @@ def render_png(cam_pos, target, out_path, mats, frame=24):
     w = bpy.data.worlds.new("W")
     w.use_nodes = True
     w.node_tree.nodes["Background"].inputs[0].default_value = hex_lin("#F4F6F9")
-    w.node_tree.nodes["Background"].inputs[1].default_value = 0.85
+    w.node_tree.nodes["Background"].inputs[1].default_value = 1.25
     s.world = w
-    make_cyl("_StudioPad", 1.75, 1.78, 0.04, (0, -0.1, -0.02), mats["floor"], segs=48, smooth=True)
+    make_cyl("_StudioPad", 1.95, 1.98, 0.04, (0, -0.1, -0.02), mats["panel"], segs=48, smooth=True)
     _add_area("Key", "#FFFFFF", 380.0, (3.2, -3.8, 4.8), target, 3.2)
     _add_area("Fill", "#E0F2FE", 180.0, (-3.8, -3.0, 2.6), target, 3.4)
     _add_area("Rim", "#FFFFFF", 220.0, (-0.5, 4.2, 3.6), target, 3.0)
